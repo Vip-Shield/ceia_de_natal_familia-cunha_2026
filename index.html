@@ -23,14 +23,14 @@
                     },
                     colors: {
                         christmas: {
-                            red: '#8B1E24',      // Vermelho bordô sofisticado
+                            red: '#8B1E24',      // Vermelho profundo
                             redDark: '#631217',
-                            green: '#1B4332',    // Verde pinheiro escuro
+                            green: '#1B4332',    // Verde pinheiro
                             greenLight: '#2D6A4F',
-                            gold: '#C59B27',     // Dourado elegante
-                            goldLight: '#F4EBD0',
-                            cream: '#FDFBF7',    // Fundo creme acolhedor
-                            creamDark: '#F3EFE6'
+                            gold: '#D4AF37',     // Dourado elegante
+                            goldLight: '#F7EED3',
+                            cream: '#FFFDF9',    // Fundo creme
+                            creamDark: '#F4EFE4'
                         }
                     }
                 }
@@ -40,31 +40,37 @@
 
     <style>
         body {
-            background-color: #FDFBF7;
+            background-color: #FFFDF9;
             color: #1F2937;
-            background-image: radial-gradient(#C59B2722 1px, transparent 1px);
-            background-size: 28px 28px;
+            background-image: radial-gradient(#D4AF3722 1px, transparent 1px);
+            background-size: 26px 26px;
         }
 
-        /* Animação sutil de neve/brilho no cabeçalho */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
+            50% { transform: translateY(-5px); }
         }
         .animate-float {
             animation: floatSlow 4s ease-in-out infinite;
         }
 
-        /* Scrollbar personalizada */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #F3EFE6;
+            background: #F4EFE4;
         }
         ::-webkit-scrollbar-thumb {
-            background: #C59B27;
+            background: #D4AF37;
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
@@ -74,104 +80,104 @@
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col selection:bg-christmas-gold selection:text-white">
 
-    <!-- Toast / Notificação Flutuante -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Container de Notificações Flutuantes (Toast) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
     <!-- Cabeçalho Festivo -->
-    <header class="relative bg-gradient-to-br from-christmas-green via-[#153628] to-christmas-redDark text-white overflow-hidden shadow-xl border-b-4 border-christmas-gold">
-        <!-- Ornamentos decorativos SVG de fundo -->
+    <header class="relative bg-gradient-to-br from-christmas-green via-[#143527] to-christmas-redDark text-white overflow-hidden shadow-xl border-b-4 border-christmas-gold">
+        <!-- Padrão Decorativo Sutil -->
         <div class="absolute inset-0 opacity-10 pointer-events-none">
             <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                     <pattern id="stars" width="80" height="80" patternUnits="userSpaceOnUse">
-                        <path d="M40 10 L43 32 L65 35 L43 38 L40 60 L37 38 L15 35 L37 32 Z" fill="#F4EBD0"/>
-                        <circle cx="15" cy="15" r="2" fill="#C59B27"/>
-                        <circle cx="65" cy="65" r="2.5" fill="#C59B27"/>
+                        <path d="M40 10 L43 32 L65 35 L43 38 L40 60 L37 38 L15 35 L37 32 Z" fill="#F7EED3"/>
+                        <circle cx="15" cy="15" r="2" fill="#D4AF37"/>
+                        <circle cx="65" cy="65" r="2.5" fill="#D4AF37"/>
                     </pattern>
                 </defs>
                 <rect width="100%" height="100%" fill="url(#stars)"/>
             </svg>
         </div>
 
-        <!-- Botão de Configurações / Planilha Google no canto superior -->
+        <!-- Barra Superior: Status de Sincronização + WhatsApp + Engrenagem -->
         <div class="relative max-w-6xl mx-auto px-4 pt-4 flex flex-wrap justify-between items-center gap-2">
             <div class="flex flex-wrap items-center gap-2">
                 <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 text-xs sm:text-sm text-christmas-goldLight">
                     <i data-lucide="sparkles" class="w-4 h-4 text-christmas-gold"></i>
-                    <span>Confraternização de Fim de Ano • 24 de Dezembro</span>
+                    <span>Confraternização de Natal • 24 de Dezembro</span>
                 </div>
 
-                <!-- Indicador de Sincronização com Google Sheets -->
-                <button onclick="manualRefreshFromSheets()" id="sync-status-pill" title="Clique para atualizar os dados da Planilha Google agora"
-                    class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 text-xs text-stone-200 transition cursor-pointer">
-                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-                    <span id="sync-status-text">Conectando à Planilha...</span>
-                    <i data-lucide="refresh-cw" id="sync-status-icon" class="w-3 h-3 opacity-80"></i>
+                <!-- Indicador Discreto de Status + Botão de Atualização Manual -->
+                <button onclick="manualSyncNow()" id="sync-status-btn" title="Clique para atualizar agora da planilha"
+                    class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 text-xs text-stone-100 transition cursor-pointer">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                    <span id="sync-label">Sincronizando...</span>
+                    <i data-lucide="refresh-cw" id="sync-icon" class="w-3.5 h-3.5 opacity-85"></i>
                 </button>
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="shareWhatsApp()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full shadow-md transition transform active:scale-95 cursor-pointer" title="Enviar resumo no WhatsApp">
+                <button onclick="shareWhatsApp()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full shadow-md transition transform active:scale-95 cursor-pointer" title="Compartilhar Resumo no WhatsApp">
                     <i data-lucide="share-2" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Compartilhar no WhatsApp</span>
                 </button>
-                <button onclick="openSettingsModal()" class="p-2.5 bg-white/10 hover:bg-white/20 text-christmas-goldLight rounded-full border border-white/15 transition transform active:scale-95 cursor-pointer" title="Configurações e Integração Planilha Google">
+                <button onclick="openSettingsModal()" class="p-2.5 bg-white/10 hover:bg-white/20 text-christmas-goldLight rounded-full border border-white/15 transition transform active:scale-95 cursor-pointer" title="Configurações & Planilha Google">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Conteúdo Principal do Header -->
-        <div class="relative max-w-6xl mx-auto px-4 pt-6 pb-10 sm:py-12 text-center">
-            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-christmas-gold/20 border border-christmas-gold/40 mb-4 animate-float shadow-inner">
+        <!-- Título e Resumo no Header -->
+        <div class="relative max-w-6xl mx-auto px-4 pt-6 pb-10 sm:py-11 text-center">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-christmas-gold/20 border border-christmas-gold/40 mb-3 animate-float shadow-inner">
                 <span class="text-3xl">🎄</span>
             </div>
             <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-white drop-shadow-sm">
                 Ceia de Natal em Família
             </h1>
-            <p class="mt-3 max-w-2xl mx-auto text-sm sm:text-base text-stone-200 leading-relaxed">
-                Escolha abaixo o prato ou bebida que você vai preparar e levar para a nossa noite especial. Tudo é atualizado automaticamente para ninguém repetir!
+            <p class="mt-2.5 max-w-2xl mx-auto text-sm sm:text-base text-stone-200 leading-relaxed">
+                Confirme sua presença e escolha abaixo o prato ou bebida que você vai levar. Tudo fica salvo automaticamente para todos da família acompanharem!
             </p>
 
-            <!-- Painel de Métricas (Participantes e Itens) -->
-            <div class="mt-8 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-                <!-- Card Participantes (Meta: 15 pessoas) -->
+            <!-- Cards de Progresso (Vagas e Itens) -->
+            <div class="mt-7 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                <!-- Progresso Participantes (Máx. 15) -->
                 <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/15 shadow-lg">
-                    <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center justify-between mb-1.5">
                         <span class="text-xs font-semibold uppercase tracking-wider text-christmas-goldLight flex items-center gap-1.5">
                             <i data-lucide="users" class="w-4 h-4 text-christmas-gold"></i>
-                            Participantes Confirmados
+                            Vagas da Ceia
                         </span>
-                        <span id="participants-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-christmas-gold text-christmas-green">
-                            0 / 15 vagas
+                        <span id="header-remaining-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-christmas-gold text-christmas-green">
+                            15 vagas restantes
                         </span>
                     </div>
                     <div class="flex items-baseline gap-2">
-                        <span id="participants-count" class="text-3xl font-bold text-white">0</span>
-                        <span class="text-sm text-stone-300">de 15 pessoas confirmadas</span>
+                        <span id="header-guests-count" class="text-2xl sm:text-3xl font-bold text-white">0</span>
+                        <span class="text-xs sm:text-sm text-stone-200">de 15 vagas preenchidas</span>
                     </div>
                     <div class="w-full bg-black/30 rounded-full h-2.5 mt-3 overflow-hidden">
-                        <div id="participants-progress" class="bg-gradient-to-r from-christmas-gold to-amber-300 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        <div id="header-guests-bar" class="bg-gradient-to-r from-christmas-gold to-amber-300 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
                 </div>
 
-                <!-- Card Itens do Cardápio -->
+                <!-- Progresso Itens do Cardápio -->
                 <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/15 shadow-lg">
-                    <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center justify-between mb-1.5">
                         <span class="text-xs font-semibold uppercase tracking-wider text-christmas-goldLight flex items-center gap-1.5">
                             <i data-lucide="utensils" class="w-4 h-4 text-christmas-gold"></i>
-                            Cardápio da Ceia
+                            Pratos & Bebidas
                         </span>
-                        <span id="items-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-white">
-                            0 escolhidos
+                        <span id="header-items-pct" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-white">
+                            0% garantido
                         </span>
                     </div>
                     <div class="flex items-baseline gap-2">
-                        <span id="items-chosen-count" class="text-3xl font-bold text-white">0</span>
-                        <span id="items-total-label" class="text-sm text-stone-300">de 25 itens garantidos</span>
+                        <span id="header-items-count" class="text-2xl sm:text-3xl font-bold text-white">0</span>
+                        <span id="header-items-total" class="text-xs sm:text-sm text-stone-200">de 25 opções escolhidas</span>
                     </div>
                     <div class="w-full bg-black/30 rounded-full h-2.5 mt-3 overflow-hidden">
-                        <div id="items-progress" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        <div id="header-items-bar" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
                 </div>
             </div>
@@ -181,241 +187,226 @@
     <!-- Conteúdo Principal -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
 
-        <!-- Seção 1: Identificação do Participante & Confirmação de Presença -->
+        <!-- Seção 1: Identificação & Controle de Participantes (Máximo 15 pessoas) -->
         <section class="bg-white rounded-3xl shadow-md border border-stone-200/80 p-5 sm:p-7 relative overflow-hidden">
             <div class="absolute top-0 left-0 w-1.5 h-full bg-christmas-red"></div>
+
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
                 <div class="flex-1 space-y-1">
                     <div class="flex items-center gap-2 text-christmas-red font-semibold text-xs uppercase tracking-wider">
                         <i data-lucide="user-check" class="w-4 h-4"></i>
-                        <span>Passo 1 • Sua Identificação</span>
+                        <span>Passo 1 • Confirmação de Presença (Limite: 15 Pessoas)</span>
                     </div>
                     <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-800">
                         Quem vai participar da ceia?
                     </h2>
                     <p class="text-sm text-stone-500">
-                        Digite seu nome abaixo para reservar os pratos e confirmar sua presença no limite de 15 pessoas.
+                        Informe seu nome e quantas pessoas vão com você para reservar seus lugares e marcar os pratos.
                     </p>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 w-full lg:w-auto">
                     <div class="flex-1 sm:w-64">
-                        <label for="guest-name" class="block text-xs font-semibold text-stone-700 mb-1">Seu Nome (ou Apelido)</label>
+                        <label for="guest-name-input" class="block text-xs font-semibold text-stone-700 mb-1">Nome do Convidado *</label>
                         <div class="relative">
-                            <input type="text" id="guest-name" placeholder="Ex: Tia Maria, João..."
+                            <input type="text" id="guest-name-input" placeholder="Ex: Tia Ana, Carlos..."
                                 class="w-full pl-10 pr-4 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-christmas-gold focus:border-christmas-gold transition">
                             <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
                         </div>
                     </div>
 
                     <div class="sm:w-44">
-                        <label for="guest-seats" class="block text-xs font-semibold text-stone-700 mb-1">Quantas pessoas?</label>
-                        <select id="guest-seats" class="w-full px-3 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-christmas-gold focus:border-christmas-gold transition">
+                        <label for="guest-qty-input" class="block text-xs font-semibold text-stone-700 mb-1">Quantas pessoas?</label>
+                        <select id="guest-qty-input" class="w-full px-3 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-christmas-gold focus:border-christmas-gold transition">
                             <option value="1">1 pessoa (Só eu)</option>
-                            <option value="2">2 pessoas (Casal/Dupla)</option>
-                            <option value="3">3 pessoas (Família)</option>
+                            <option value="2">2 pessoas</option>
+                            <option value="3">3 pessoas</option>
                             <option value="4">4 pessoas</option>
+                            <option value="5">5 pessoas</option>
                         </select>
                     </div>
 
-                    <button onclick="confirmPresenceOnly()" id="btn-confirm-presence"
+                    <button onclick="handleConfirmGuest()" id="btn-confirm-guest"
                         class="px-5 py-2.5 bg-christmas-green hover:bg-christmas-greenLight text-white font-semibold text-sm rounded-xl shadow-sm transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
                         <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                        <span>Confirmar Presença</span>
+                        <span>Confirmar / Atualizar Presença</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Barra de Status do Usuário Atual -->
-            <div id="active-user-bar" class="hidden mt-4 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                <div class="flex items-center gap-2 text-christmas-green font-medium">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Selecionando como: <strong id="active-user-display" class="text-stone-900"></strong></span>
+            <!-- Barra de Progresso Detalhada + Badges dos Familiares Confirmados -->
+            <div class="mt-6 pt-5 border-t border-stone-100 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-stone-700">
+                        <i data-lucide="users" class="w-4 h-4 text-christmas-green"></i>
+                        <span id="guests-progress-text">0 de 15 vagas preenchidas</span>
+                    </div>
+                    <span id="guests-remaining-text" class="text-xs font-bold text-christmas-green bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                        Restam 15 vagas disponíveis
+                    </span>
                 </div>
-                <span class="text-stone-500">Clique em <strong>"Vou levar este!"</strong> nos itens abaixo para marcar no seu nome.</span>
+
+                <div class="w-full bg-stone-200/80 rounded-full h-3 overflow-hidden">
+                    <div id="guests-section-bar" class="bg-gradient-to-r from-christmas-green via-christmas-greenLight to-christmas-gold h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- Lista com Badges dos Familiares Confirmados -->
+                <div id="guests-badges-container" class="flex flex-wrap gap-2 pt-1">
+                    <span class="text-xs text-stone-400 italic">Nenhum familiar confirmado ainda. Seja o primeiro!</span>
+                </div>
             </div>
         </section>
 
-        <!-- Layout em 2 Colunas no Desktop: Cardápio (Esquerda) + Resumo da Ceia (Direita) -->
+        <!-- Seção 2: Cardápio (Esquerda) + Resumo da Ceia (Direita) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-            <!-- Coluna Principal: Lista de Opções de Natal (8 colunas) -->
+            <!-- Coluna Principal: Cardápio Natalino (8 colunas) -->
             <div class="lg:col-span-8 space-y-6">
-                <!-- Cabeçalho de Filtros e Botão de Item Extra -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="font-serif text-2xl font-bold text-stone-800">Sugestões para a Ceia</h2>
-                        <p class="text-xs sm:text-sm text-stone-500">Escolha um ou mais itens ou adicione uma receita especial sua.</p>
+                        <h2 class="font-serif text-2xl font-bold text-stone-800">Cardápio da Ceia</h2>
+                        <p class="text-xs sm:text-sm text-stone-500">Clique em <strong>"Vou levar este!"</strong> para reservar um prato no seu nome.</p>
                     </div>
 
-                    <button onclick="openCustomItemModal()"
+                    <button onclick="openAddDishModal()"
                         class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-christmas-gold hover:bg-amber-600 text-white font-semibold text-sm rounded-xl shadow-sm transition transform active:scale-95 cursor-pointer shrink-0">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>Adicionar Outro Prato</span>
+                        <span>+ Sugerir / Adicionar Outro Prato</span>
                     </button>
                 </div>
 
-                <!-- Pílulas de Filtro -->
-                <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="category-filters">
-                    <button data-filter="all" class="filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-christmas-red text-white shadow-sm">
-                        Todos os Itens
-                    </button>
-                    <button data-filter="available" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
-                        Disponíveis
-                    </button>
-                    <button data-filter="reserved" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
-                        Já Escolhidos
-                    </button>
-                    <button data-filter="Pratos Principais" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
-                        🍖 Assados & Principais
-                    </button>
-                    <button data-filter="Acompanhamentos" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
-                        🥗 Acompanhamentos
-                    </button>
-                    <button data-filter="Sobremesas" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
-                        🍮 Sobremesas
-                    </button>
-                    <button data-filter="Bebidas & Entradas" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
-                        🥂 Bebidas & Entradas
-                    </button>
-                </div>
+                <!-- Filtros por Categoria e Disponibilidade -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="category-filter-bar">
+                        <button data-cat="all" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-christmas-red text-white shadow-sm">
+                            Todos (25)
+                        </button>
+                        <button data-cat="Pratos Principais" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
+                            🍖 Pratos Principais
+                        </button>
+                        <button data-cat="Acompanhamentos" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
+                            🥗 Acompanhamentos
+                        </button>
+                        <button data-cat="Sobremesas" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
+                            🍮 Sobremesas
+                        </button>
+                        <button data-cat="Entradas & Bebidas" class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
+                            🥂 Entradas & Bebidas
+                        </button>
+                    </div>
 
-                <!-- Container dos Cards de Itens -->
-                <div id="menu-container" class="space-y-8">
-                    <!-- Skeleton de carregamento inicial -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="h-36 bg-white rounded-2xl border border-stone-200 animate-pulse p-5"></div>
-                        <div class="h-36 bg-white rounded-2xl border border-stone-200 animate-pulse p-5"></div>
-                        <div class="h-36 bg-white rounded-2xl border border-stone-200 animate-pulse p-5"></div>
-                        <div class="h-36 bg-white rounded-2xl border border-stone-200 animate-pulse p-5"></div>
+                    <!-- Filtro Disponíveis vs Reservados -->
+                    <div class="flex items-center gap-2" id="status-filter-bar">
+                        <span class="text-xs font-semibold text-stone-500 mr-1">Exibir:</span>
+                        <button data-status="all" class="status-btn px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-christmas-green text-white">
+                            Todos
+                        </button>
+                        <button data-status="available" class="status-btn px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-stone-600 border border-stone-200 hover:border-christmas-green">
+                            Disponíveis
+                        </button>
+                        <button data-status="reserved" class="status-btn px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-stone-600 border border-stone-200 hover:border-christmas-gold">
+                            Reservados
+                        </button>
                     </div>
                 </div>
+
+                <!-- Grid de Cards do Cardápio -->
+                <div id="dishes-container" class="space-y-8"></div>
             </div>
 
-            <!-- Coluna Lateral: Resumo ao Vivo (4 colunas) -->
+            <!-- Coluna Lateral: Resumo Ao Vivo (4 colunas) -->
             <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-6">
-
-                <!-- Card 1: Lista de Participantes (Limite 15) -->
-                <div class="bg-white rounded-3xl shadow-md border border-stone-200/80 overflow-hidden">
-                    <div class="bg-christmas-green px-5 py-4 text-white flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="users" class="w-5 h-5 text-christmas-gold"></i>
-                            <h3 class="font-serif font-bold text-lg">Convidados (Máx. 15)</h3>
-                        </div>
-                        <span id="sidebar-seats-tag" class="text-xs font-bold bg-white/15 px-2.5 py-1 rounded-full">
-                            0/15
-                        </span>
-                    </div>
-
-                    <div class="p-5">
-                        <div id="participants-list" class="space-y-2.5">
-                            <p class="text-sm text-stone-400 italic text-center py-4">
-                                Ninguém confirmou presença ainda. Seja o primeiro!
-                            </p>
-                        </div>
-
-                        <!-- Vagas restantes visual -->
-                        <div id="remaining-seats-box" class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
-                            <span>Vagas disponíveis na mesa:</span>
-                            <strong id="remaining-seats-count" class="text-christmas-green text-sm">15 lugares</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 2: Resumo do que já foi escolhido -->
                 <div class="bg-white rounded-3xl shadow-md border border-stone-200/80 overflow-hidden">
                     <div class="bg-christmas-red px-5 py-4 text-white flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <i data-lucide="clipboard-check" class="w-5 h-5 text-christmas-gold"></i>
-                            <h3 class="font-serif font-bold text-lg">Cardápio Confirmado</h3>
+                            <h3 class="font-serif font-bold text-lg">O que já está garantido</h3>
                         </div>
-                        <span id="sidebar-items-tag" class="text-xs font-bold bg-white/15 px-2.5 py-1 rounded-full">
+                        <span id="sidebar-reserved-count" class="text-xs font-bold bg-white/15 px-2.5 py-1 rounded-full">
                             0 itens
                         </span>
                     </div>
 
                     <div class="p-5">
-                        <div id="chosen-summary-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
-                            <p class="text-sm text-stone-400 italic text-center py-4">
+                        <div id="sidebar-reserved-list" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+                            <p class="text-xs sm:text-sm text-stone-400 italic text-center py-4">
                                 Nenhum prato reservado ainda. Escolha um item ao lado!
                             </p>
                         </div>
 
-                        <button onclick="shareWhatsApp()" class="mt-5 w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <button onclick="shareWhatsApp()" class="mt-5 w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
                             <i data-lucide="send" class="w-4 h-4"></i>
-                            <span>Enviar Lista no WhatsApp</span>
+                            <span>Compartilhar Resumo no WhatsApp</span>
                         </button>
                     </div>
                 </div>
-
             </aside>
         </div>
     </main>
 
     <!-- Rodapé -->
     <footer class="mt-16 bg-christmas-creamDark border-t border-stone-200 py-8 text-center text-stone-500 text-xs sm:text-sm">
-        <div class="max-w-6xl mx-auto px-4 space-y-2">
-            <p class="font-serif text-base text-christmas-green font-semibold">✨ Feliz Natal e Próspero Ano Novo! ✨</p>
-            <p>Sincronização em tempo real ativada • Compartilhe o link com os 15 convidados da família.</p>
-            <p id="sheets-status-footer" class="text-xs text-stone-400 pt-1">Planilha Google: Não conectada (usando nuvem em tempo real)</p>
+        <div class="max-w-6xl mx-auto px-4 space-y-1.5">
+            <p class="font-serif text-base text-christmas-green font-semibold">✨ Feliz Natal e Próspero Ano Novo em Família! ✨</p>
+            <p>Sincronização automática ativada com Google Sheets • Limite de 15 convidados na mesa.</p>
         </div>
     </footer>
 
-    <!-- Modal 1: Adicionar Item Personalizado -->
-    <div id="custom-item-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 transform transition-all">
+    <!-- Modal 1: Sugerir / Adicionar Outro Prato -->
+    <div id="add-dish-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200">
             <div class="flex items-center justify-between pb-3 border-b border-stone-100">
                 <h3 class="font-serif text-xl font-bold text-stone-800 flex items-center gap-2">
-                    <span class="text-xl">🍽️</span> Adicionar Outro Prato
+                    <span>🍽️</span> Sugerir / Adicionar Prato
                 </h3>
-                <button onclick="closeCustomItemModal()" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
+                <button onclick="closeAddDishModal()" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <form id="custom-item-form" onsubmit="handleAddCustomItem(event)" class="mt-4 space-y-4">
+            <form id="add-dish-form" onsubmit="handleCreateCustomDish(event)" class="mt-4 space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-stone-700 mb-1">Nome do Prato ou Bebida *</label>
-                    <input type="text" id="custom-item-name" required placeholder="Ex: Lasanha à Bolonhesa, Vinho Tinto..."
+                    <input type="text" id="new-dish-name" required placeholder="Ex: Lasanha Bolonhesa, Suco de Uva Integral..."
                         class="w-full px-3.5 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-christmas-gold">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-stone-700 mb-1">Categoria *</label>
-                    <select id="custom-item-category" class="w-full px-3.5 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-christmas-gold">
-                        <option value="Pratos Principais">Pratos Principais & Assados</option>
+                    <select id="new-dish-category" class="w-full px-3.5 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-christmas-gold">
+                        <option value="Pratos Principais">Pratos Principais</option>
                         <option value="Acompanhamentos">Acompanhamentos</option>
                         <option value="Sobremesas">Sobremesas</option>
-                        <option value="Bebidas & Entradas">Bebidas & Entradas</option>
+                        <option value="Entradas & Bebidas">Entradas & Bebidas</option>
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-stone-700 mb-1">Descrição curta / Porção (opcional)</label>
-                    <input type="text" id="custom-item-desc" placeholder="Ex: Travessa grande para 15 pessoas"
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Descrição curta (opcional)</label>
+                    <input type="text" id="new-dish-desc" placeholder="Ex: Travessa grande para servir todos"
                         class="w-full px-3.5 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-christmas-gold">
                 </div>
 
                 <div class="flex items-center gap-2 pt-1">
-                    <input type="checkbox" id="custom-item-reserve" checked class="w-4 h-4 accent-christmas-green rounded">
-                    <label for="custom-item-reserve" class="text-xs sm:text-sm text-stone-700 font-medium">
-                        Já marcar este item como reservado por mim
+                    <input type="checkbox" id="new-dish-reserve" checked class="w-4 h-4 accent-christmas-green rounded">
+                    <label for="new-dish-reserve" class="text-xs sm:text-sm text-stone-700 font-medium">
+                        Já reservar este item no meu nome
                     </label>
                 </div>
 
                 <div class="pt-3 flex justify-end gap-2">
-                    <button type="button" onclick="closeCustomItemModal()" class="px-4 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100 rounded-xl cursor-pointer">
+                    <button type="button" onclick="closeAddDishModal()" class="px-4 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100 rounded-xl cursor-pointer">
                         Cancelar
                     </button>
                     <button type="submit" class="px-5 py-2 bg-christmas-green hover:bg-christmas-greenLight text-white text-sm font-semibold rounded-xl shadow-sm cursor-pointer">
-                        Adicionar à Lista
+                        Adicionar Prato
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal 2: Configurações, Planilha Google (Google Sheets) & Administração -->
+    <!-- Modal 2: Configurações & Código Google Apps Script -->
     <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-stone-200 my-8">
             <div class="flex items-center justify-between pb-4 border-b border-stone-100">
@@ -424,8 +415,8 @@
                         <i data-lucide="settings" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="font-serif text-xl font-bold text-stone-800">Configurações & Planilha Google</h3>
-                        <p class="text-xs text-stone-500">Conecte com Google Sheets ou gerencie os dados da ceia</p>
+                        <h3 class="font-serif text-xl font-bold text-stone-800">Configurações & Google Sheets</h3>
+                        <p class="text-xs text-stone-500">Integração automática com sua Planilha Google e backups</p>
                     </div>
                 </div>
                 <button onclick="closeSettingsModal()" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
@@ -433,1248 +424,824 @@
                 </button>
             </div>
 
-            <div class="mt-5 space-y-6 max-h-[70vh] overflow-y-auto pr-1">
-                <!-- Integração Google Sheets -->
+            <div class="mt-5 space-y-5 max-h-[72vh] overflow-y-auto pr-1">
+                <!-- URL do Google Apps Script -->
                 <div class="bg-christmas-cream p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-3">
                     <div class="flex items-center justify-between">
                         <h4 class="font-bold text-sm text-christmas-green flex items-center gap-2">
-                            <i data-lucide="table" class="w-4 h-4"></i>
-                            Sincronização com Planilha Google (Opcional)
+                            <i data-lucide="link" class="w-4 h-4"></i>
+                            URL do Web App (Google Apps Script)
                         </h4>
-                        <span id="sheets-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600">Desconectado</span>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Integrada</span>
                     </div>
-                    <p class="text-xs text-stone-600 leading-relaxed">
-                        Além do salvamento automático em tempo real desta página, você pode enviar cada escolha diretamente para uma <strong>Planilha Google</strong> no seu Google Drive.
+
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="settings-script-url"
+                            class="flex-1 px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-christmas-gold">
+                        <button onclick="saveCustomScriptUrl()" class="px-4 py-2 bg-christmas-green hover:bg-christmas-greenLight text-white text-xs font-semibold rounded-xl cursor-pointer shrink-0">
+                            Salvar URL
+                        </button>
+                        <button onclick="testAndSyncNow()" class="px-4 py-2 bg-christmas-gold hover:bg-amber-600 text-white text-xs font-semibold rounded-xl cursor-pointer shrink-0 flex items-center justify-center gap-1.5">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Testar / Sincronizar Agora</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Código Copiável do Google Apps Script -->
+                <div class="bg-stone-50 p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-sm text-stone-800 flex items-center gap-2">
+                            <i data-lucide="code-2" class="w-4 h-4 text-christmas-red"></i>
+                            Código Completo do Google Apps Script (doGet + doPost)
+                        </h4>
+                        <button onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-white text-xs font-semibold rounded-lg cursor-pointer">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Código
+                        </button>
+                    </div>
+                    <p class="text-xs text-stone-600">
+                        Este script mantém a aba <strong>"Estado"</strong> sincronizada para todos os celulares lerem e grava cada movimento na aba <strong>"Registros"</strong>.
                     </p>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-700 mb-1">URL do Web App (Google Apps Script)</label>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="url" id="sheets-webhook-url" placeholder="https://script.google.com/macros/s/.../exec"
-                                class="flex-1 px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-christmas-gold">
-                            <button onclick="saveSheetsConfig()" class="px-4 py-2 bg-christmas-green hover:bg-christmas-greenLight text-white text-xs font-semibold rounded-xl cursor-pointer shrink-0">
-                                Salvar URL
-                            </button>
-                            <button onclick="syncAllToGoogleSheetsNow()" id="btn-sync-sheets-now" class="px-3.5 py-2 bg-christmas-gold hover:bg-amber-600 text-white text-xs font-semibold rounded-xl cursor-pointer shrink-0 flex items-center justify-center gap-1.5" title="Testar conexão e enviar dados atuais para a planilha">
-                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                                <span>Sincronizar Agora</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Instruções recolhíveis do Apps Script -->
-                    <details class="pt-2">
-                        <summary class="text-xs font-semibold text-christmas-red cursor-pointer hover:underline">
-                            Ver código completo recomendado para o Google Apps Script (doGet + doPost)
-                        </summary>
-                        <div class="mt-2 space-y-2 text-xs text-stone-600 bg-white p-3 rounded-xl border border-stone-200">
-                            <ol class="list-decimal list-inside space-y-1">
-                                <li>Na sua Planilha Google, abra <strong>Extensões &gt; Apps Script</strong>.</li>
-                                <li>Substitua o código pelo modelo completo abaixo (ele salva o histórico na aba 1 e mantém o estado sincronizado na aba <code>Estado</code>):</li>
-                            </ol>
-                            <div class="relative">
-                                <pre id="apps-script-code" class="bg-stone-900 text-emerald-300 p-3 rounded-lg text-[11px] overflow-x-auto font-mono leading-relaxed">function doGet(e) {
+                    <pre id="apps-script-snippet" class="bg-stone-900 text-emerald-300 p-3.5 rounded-xl text-[11px] overflow-x-auto font-mono leading-relaxed">function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var stateSheet = ss.getSheetByName("Estado");
   if (stateSheet && stateSheet.getLastRow() >= 1) {
-    var raw = stateSheet.getRange(1, 1).getValue();
-    if (raw) {
-      return ContentService.createTextOutput(raw)
+    var jsonStr = stateSheet.getRange(1, 1).getValue();
+    if (jsonStr) {
+      return ContentService.createTextOutput(jsonStr)
         .setMimeType(ContentService.MimeType.JSON);
     }
   }
-  return ContentService.createTextOutput(JSON.stringify({ status: "empty", items: [], guests: [] }))
+  return ContentService.createTextOutput(JSON.stringify({ status: "empty" }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var logSheet = ss.getSheets()[0];
-  var data = JSON.parse(e.postData.contents);
+  var payload = JSON.parse(e.postData.contents);
 
-  if (logSheet.getLastRow() === 0) {
-    logSheet.appendRow(["Data/Hora", "Ação", "Participante", "Pessoas", "Item Escolhido", "Categoria"]);
+  // 1. Atualiza aba "Estado" com o JSON completo para sincronizar todos os aparelhos
+  if (payload.state) {
+    var stateSheet = ss.getSheetByName("Estado") || ss.insertSheet("Estado");
+    stateSheet.getRange(1, 1).setValue(JSON.stringify(payload.state));
   }
 
+  // 2. Grava linha legível na aba "Registros"
+  var logSheet = ss.getSheetByName("Registros") || ss.insertSheet("Registros");
+  if (logSheet.getLastRow() === 0) {
+    logSheet.appendRow(["Data/Hora", "Ação", "Convidado", "Qtd Pessoas", "Prato / Item", "Categoria"]);
+  }
+
+  var log = payload.log || {};
   logSheet.appendRow([
     new Date().toLocaleString("pt-BR"),
-    data.action || "Reserva",
-    data.guestName || "-",
-    data.partySize || data.seats || 1,
-    data.dish || data.itemName || "-",
-    data.category || "-"
+    log.action || payload.action || "Atualização",
+    log.guestName || "-",
+    log.partySize || "-",
+    log.dishName || "-",
+    log.category || "-"
   ]);
-
-  if (data.state) {
-    var stateSheet = ss.getSheetByName("Estado") || ss.insertSheet("Estado");
-    stateSheet.getRange(1, 1).setValue(JSON.stringify(data.state));
-  }
 
   return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
     .setMimeType(ContentService.MimeType.JSON);
 }</pre>
-                                <button onclick="copyAppsScript()" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-white text-xs rounded-lg cursor-pointer">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Código Completo
-                                </button>
-                            </div>
-                            <p class="text-[11px] text-stone-500">
-                                3. Caso altere o script, clique em <strong>Implantar &gt; Gerenciar implantações &gt; Editar (lápis) &gt; Nova versão &gt; Implantar</strong> mantendo acesso para <strong>Qualquer pessoa</strong>.
-                            </p>
-                        </div>
-                    </details>
                 </div>
 
-                <!-- Backup & Restauração JSON -->
+                <!-- Backup JSON e Reset -->
                 <div class="bg-stone-50 p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-3">
-                    <h4 class="font-bold text-sm text-stone-800 flex items-center gap-2">
-                        <i data-lucide="file-json" class="w-4 h-4 text-christmas-gold"></i>
-                        Backup Manual (Exportar / Importar JSON)
-                    </h4>
-                    <p class="text-xs text-stone-600">
-                        Salve uma cópia de segurança das escolhas ou restaure a partir de um arquivo JSON.
-                    </p>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="exportStateJSON()" class="px-3.5 py-2 bg-white border border-stone-300 hover:border-christmas-gold text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
-                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar JSON
-                        </button>
-                        <label class="px-3.5 py-2 bg-white border border-stone-300 hover:border-christmas-gold text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
-                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar JSON
-                            <input type="file" accept=".json,application/json" onchange="importStateJSON(event)" class="hidden">
-                        </label>
+                    <h4 class="font-bold text-sm text-stone-800">Backup Manual & Restauração</h4>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportBackupJSON()" class="px-3.5 py-2 bg-white border border-stone-300 hover:border-christmas-gold text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar JSON
+                            </button>
+                            <label class="px-3.5 py-2 bg-white border border-stone-300 hover:border-christmas-gold text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar JSON
+                                <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden">
+                            </label>
+                        </div>
+
+                        <div id="reset-btn-wrapper">
+                            <button onclick="askResetConfirmation()" class="px-3.5 py-2 bg-white border border-red-300 text-christmas-red hover:bg-red-50 text-xs font-semibold rounded-xl transition cursor-pointer">
+                                Resetar Dados
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Firebase SDK & Lógica da Aplicação -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Configuração do Ambiente
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ceia-natal-familia-2026';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-
-        // URL fixa do Google Apps Script fornecida pelo organizador
+    <!-- JavaScript Principal -->
+    <script>
+        // =========================================================================
+        // 1. CONSTANTES E CONFIGURAÇÃO FIXA DO GOOGLE APPS SCRIPT
+        // =========================================================================
         const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbww8khxdpa_0mz9l2bMt0iGipFwIrcWiCq-lW52gvOfZ_zA1TVdTbsAlwRioukxJXjr/exec";
-        const LOCAL_STORAGE_KEY = "ceia_natal_familia_2026_cache_v1";
-        const LOCAL_URL_KEY = "ceia_natal_familia_2026_script_url";
+        const MAX_GUESTS = 15;
+        const STORAGE_STATE_KEY = "ceia_natal_familia_state_v2";
+        const STORAGE_URL_KEY = "ceia_natal_familia_script_url_v2";
 
-        const MAX_PARTICIPANTS = 15;
+        // 25 Opções Típicas de Natal divididas nas 4 categorias
+        const INITIAL_DISHES = [
+            // Pratos Principais (6)
+            { id: "dish-01", name: "Peru Assado Tradicional", category: "Pratos Principais", emoji: "🦃", desc: "Assado dourado tradicional, estrela principal da ceia.", reservedBy: null },
+            { id: "dish-02", name: "Chester Assado Dourado", category: "Pratos Principais", emoji: "🍗", desc: "Suculento e temperado, acompanhado de frutas ou farofa.", reservedBy: null },
+            { id: "dish-03", name: "Tender Bolinha ao Molho de Laranja", category: "Pratos Principais", emoji: "🍖", desc: "Fatiado e caramelizado com toque cítrico e cravo.", reservedBy: null },
+            { id: "dish-04", name: "Pernil Suíno Assado", category: "Pratos Principais", emoji: "🥩", desc: "Marinado nos temperos de família e assado lentamente.", reservedBy: null },
+            { id: "dish-05", name: "Bacalhau à Gomes de Sá", category: "Pratos Principais", emoji: "🐟", desc: "Travessa gratinada com lascas de bacalhau, batatas, ovos e azeitonas.", reservedBy: null },
+            { id: "dish-06", name: "Lombo Recheado com Ameixa e Bacon", category: "Pratos Principais", emoji: "🥓", desc: "Fatiado ao molho madeira ou agridoce festivo.", reservedBy: null },
 
-        // Lista Padrão de 25 Sugestões Clássicas de Natal (para comportar até 15 participantes)
-        const DEFAULT_ITEMS = [
-            // Pratos Principais & Assados (6 opções)
-            { id: 'item-01', name: 'Peru Assado Tradicional', category: 'Pratos Principais', emoji: '🦃', desc: 'Assado dourado tradicional, estrela principal da mesa.', reservedBy: null, reservedByUid: null, order: 1 },
-            { id: 'item-02', name: 'Tender Bolinha com Mel e Cravo', category: 'Pratos Principais', emoji: '🍖', desc: 'Fatiado e caramelizado com molho agridoce ou abacaxi.', reservedBy: null, reservedByUid: null, order: 2 },
-            { id: 'item-03', name: 'Pernil Suíno Assado', category: 'Pratos Principais', emoji: '🥩', desc: 'Bem temperado e suculento para fatiar na hora.', reservedBy: null, reservedByUid: null, order: 3 },
-            { id: 'item-04', name: 'Bacalhoada de Natal / Gomes de Sá', category: 'Pratos Principais', emoji: '🐟', desc: 'Travessa gratinada com lascas de bacalhau, batatas, azeite e azeitonas.', reservedBy: null, reservedByUid: null, order: 4 },
-            { id: 'item-17', name: 'Chester Assado Dourado', category: 'Pratos Principais', emoji: '🍗', desc: 'Assado suculento acompanhado de farofa ou frutas caramelizadas.', reservedBy: null, reservedByUid: null, order: 5 },
-            { id: 'item-18', name: 'Lombo Recheado com Ameixa e Bacon', category: 'Pratos Principais', emoji: '🥓', desc: 'Fatiado ao molho madeira ou agridoce especial de fim de ano.', reservedBy: null, reservedByUid: null, order: 6 },
+            // Acompanhamentos (7)
+            { id: "dish-07", name: "Farofa Natalina Rica (bacon, banana e passas)", category: "Acompanhamentos", emoji: "🥘", desc: "Crocante na manteiga com castanhas, bacon, banana e passas.", reservedBy: null },
+            { id: "dish-08", name: "Salpicão de Frango Defumado", category: "Acompanhamentos", emoji: "🥗", desc: "Cremoso e refrescante finalizado com batata palha crocante.", reservedBy: null },
+            { id: "dish-09", name: "Arroz à Grega", category: "Acompanhamentos", emoji: "🍚", desc: "Colorido, soltinho e festivo com legumes picados e passas.", reservedBy: null },
+            { id: "dish-10", name: "Arroz com Amêndoas e Passas", category: "Acompanhamentos", emoji: "🌾", desc: "Arroz branco perfumado finalizado com amêndoas laminadas tostadas.", reservedBy: null },
+            { id: "dish-11", name: "Maionese de Batata Tradicional", category: "Acompanhamentos", emoji: "🥔", desc: "Receita clássica de família bem geladinha.", reservedBy: null },
+            { id: "dish-12", name: "Salada Tropical com Manga e Castanhas", category: "Acompanhamentos", emoji: "🥭", desc: "Folhas verdes selecionadas com manga, morango e castanhas.", reservedBy: null },
+            { id: "dish-13", name: "Rabanada Salgada / Torta Salgada", category: "Acompanhamentos", emoji: "🥧", desc: "Opção salgada de forno para acompanhar os pratos quentes.", reservedBy: null },
 
-            // Acompanhamentos (6 opções)
-            { id: 'item-05', name: 'Farofa Natalina Especial', category: 'Acompanhamentos', emoji: '🥘', desc: 'Crocante com bacon, castanhas, uvas-passas e manteiga.', reservedBy: null, reservedByUid: null, order: 7 },
-            { id: 'item-06', name: 'Salpicão de Frango Defumado', category: 'Acompanhamentos', emoji: '🥗', desc: 'Clássico cremoso finalizado com batata palha crocante.', reservedBy: null, reservedByUid: null, order: 8 },
-            { id: 'item-07', name: 'Arroz à Grega Colorido', category: 'Acompanhamentos', emoji: '🍚', desc: 'Soltinho e festivo com legumes picadinhos e passas.', reservedBy: null, reservedByUid: null, order: 9 },
-            { id: 'item-08', name: 'Maionese de Batata Tradicional', category: 'Acompanhamentos', emoji: '🥔', desc: 'Receita clássica de família bem geladinha.', reservedBy: null, reservedByUid: null, order: 10 },
-            { id: 'item-19', name: 'Arroz com Amêndoas e Passas', category: 'Acompanhamentos', emoji: '🌾', desc: 'Arroz branco perfumado finalizado com amêndoas laminadas tostadas.', reservedBy: null, reservedByUid: null, order: 11 },
-            { id: 'item-20', name: 'Salada Tropical de Natal', category: 'Acompanhamentos', emoji: '🥭', desc: 'Mix de folhas verdes com manga, morango, nozes e molho especial.', reservedBy: null, reservedByUid: null, order: 12 },
+            // Sobremesas (7)
+            { id: "dish-14", name: "Rabanada Tradicional com Canela", category: "Sobremesas", emoji: "🍞", desc: "Douradinha e polvilhada com açúcar e canela.", reservedBy: null },
+            { id: "dish-15", name: "Pavê de Chocolate / Sonho de Valsa", category: "Sobremesas", emoji: "🍰", desc: "Camadas cremosas de chocolate branco e meio amargo.", reservedBy: null },
+            { id: "dish-16", name: "Panetone e Chocotone Trufado", category: "Sobremesas", emoji: "🎄", desc: "Clássico natalino para servir após a ceia com café.", reservedBy: null },
+            { id: "dish-17", name: "Manjar de Coco com Calda de Ameixa", category: "Sobremesas", emoji: "🥥", desc: "Sobremesa leve, cremosa e tradicional de fim de ano.", reservedBy: null },
+            { id: "dish-18", name: "Mousse de Maracujá ou Chocolate", category: "Sobremesas", emoji: "🍫", desc: "Aerado e geladinho para agradar adultos e crianças.", reservedBy: null },
+            { id: "dish-19", name: "Torta Holandesa / Banoffee", category: "Sobremesas", emoji: "🍮", desc: "Torta gelada especial para a mesa de doces.", reservedBy: null },
+            { id: "dish-20", name: "Pudim de Leite Condensado", category: "Sobremesas", emoji: "🍯", desc: "Lisinho com calda de caramelo brilhante.", reservedBy: null },
 
-            // Sobremesas (7 opções)
-            { id: 'item-09', name: 'Rabanada Tradicional', category: 'Sobremesas', emoji: '🍞', desc: 'Polvilhada com açúcar e canela (imprescindível na ceia!).', reservedBy: null, reservedByUid: null, order: 13 },
-            { id: 'item-10', name: 'Pavê de Chocolate / Sonho de Valsa', category: 'Sobremesas', emoji: '🍰', desc: 'Camadas cremosas de chocolate meio amargo e branco.', reservedBy: null, reservedByUid: null, order: 14 },
-            { id: 'item-11', name: 'Pudim de Leite Condensado', category: 'Sobremesas', emoji: '🍮', desc: 'Lisinho com calda de caramelo brilhante.', reservedBy: null, reservedByUid: null, order: 15 },
-            { id: 'item-12', name: 'Chocotone / Panetone Trufado', category: 'Sobremesas', emoji: '🎄', desc: 'Para servir após a ceia com café ou sorvete.', reservedBy: null, reservedByUid: null, order: 16 },
-            { id: 'item-21', name: 'Manjar de Coco com Calda de Ameixa', category: 'Sobremesas', emoji: '🥥', desc: 'Sobremesa leve e tradicional que agrada toda a família.', reservedBy: null, reservedByUid: null, order: 17 },
-            { id: 'item-22', name: 'Mousse de Maracujá / Limão', category: 'Sobremesas', emoji: '🍋', desc: 'Refrescante e aerado para equilibrar os pratos da ceia.', reservedBy: null, reservedByUid: null, order: 18 },
-            { id: 'item-23', name: 'Torta Holandesa / Banoffee', category: 'Sobremesas', emoji: '🥧', desc: 'Torta gelada especial para deixar a mesa de doces ainda mais bonita.', reservedBy: null, reservedByUid: null, order: 19 },
-
-            // Bebidas & Entradas (6 opções)
-            { id: 'item-13', name: 'Tábua de Frios e Castanhas', category: 'Bebidas & Entradas', emoji: '🧀', desc: 'Queijos, salame, frutas secas e nozes para beliscar antes da ceia.', reservedBy: null, reservedByUid: null, order: 20 },
-            { id: 'item-14', name: 'Refrigerantes e Sucos Naturais (2L)', category: 'Bebidas & Entradas', emoji: '🥤', desc: 'Opções variadas (normal e zero) bem geladas.', reservedBy: null, reservedByUid: null, order: 21 },
-            { id: 'item-15', name: 'Espumante / Sidra para o Brinde', category: 'Bebidas & Entradas', emoji: '🥂', desc: 'Para brindar a chegada do Natal à meia-noite.', reservedBy: null, reservedByUid: null, order: 22 },
-            { id: 'item-16', name: 'Cervejas / Água e Gelo', category: 'Bebidas & Entradas', emoji: '🧊', desc: 'Garantindo que tudo fique trincando durante a festa.', reservedBy: null, reservedByUid: null, order: 23 },
-            { id: 'item-24', name: 'Vinho Tinto / Branco Suave', category: 'Bebidas & Entradas', emoji: '🍷', desc: 'Garrafas selecionadas para harmonizar com os assados.', reservedBy: null, reservedByUid: null, order: 24 },
-            { id: 'item-25', name: 'Bolinho de Bacalhau / Petiscos de Entrada', category: 'Bebidas & Entradas', emoji: '🥟', desc: 'Salgadinhos assados ou fritos para receber os convidados.', reservedBy: null, reservedByUid: null, order: 25 }
+            // Entradas & Bebidas (5)
+            { id: "dish-21", name: "Tábua de Frios, Queijos e Castanhas", category: "Entradas & Bebidas", emoji: "🧀", desc: "Queijos, salame, frutas secas e nozes para petiscar antes da ceia.", reservedBy: null },
+            { id: "dish-22", name: "Bolinho de Bacalhau (Porção)", category: "Entradas & Bebidas", emoji: "🥟", desc: "Porção crocante para receber os convidados.", reservedBy: null },
+            { id: "dish-23", name: "Refrigerantes e Sucos (2L)", category: "Entradas & Bebidas", emoji: "🥤", desc: "Sabores variados (normal e zero) bem gelados.", reservedBy: null },
+            { id: "dish-24", name: "Vinho Tinto / Espumante para o Brinde", category: "Entradas & Bebidas", emoji: "🥂", desc: "Para harmonizar com a ceia e brindar à meia-noite.", reservedBy: null },
+            { id: "dish-25", name: "Cervejas / Águas e Gelo", category: "Entradas & Bebidas", emoji: "🧊", desc: "Garantindo bebidas trincando durante toda a noite.", reservedBy: null }
         ];
 
-        // Estado da Aplicação
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let itemsState = [];
-        let participantsState = [];
-        let settingsState = {
-            sheetsWebhookUrl: localStorage.getItem(LOCAL_URL_KEY) || DEFAULT_SCRIPT_URL
+        // Estado Central da Aplicação
+        let appState = {
+            guests: [], // [{ id, name, qty }]
+            dishes: JSON.parse(JSON.stringify(INITIAL_DISHES)),
+            updatedAt: Date.now()
         };
-        let currentFilter = 'all';
-        let isSeeding = false;
-        let autoSyncTimer = null;
 
-        function getActiveScriptUrl() {
-            return (settingsState.sheetsWebhookUrl || DEFAULT_SCRIPT_URL || '').trim();
+        let activeCategory = "all";
+        let activeStatus = "all";
+        let syncIntervalId = null;
+
+        // =========================================================================
+        // 2. INICIALIZAÇÃO E SINCRONIZAÇÃO (GET & POST)
+        // =========================================================================
+        function getScriptUrl() {
+            const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
+            return (savedUrl && savedUrl.trim()) ? savedUrl.trim() : DEFAULT_SCRIPT_URL;
         }
 
-        function setSyncPillStatus(state, label) {
-            const dot = document.getElementById('sync-status-dot');
-            const text = document.getElementById('sync-status-text');
-            const icon = document.getElementById('sync-status-icon');
-            if (!dot || !text) return;
+        function setSyncIndicator(type, text) {
+            const dot = document.getElementById("sync-dot");
+            const label = document.getElementById("sync-label");
+            const icon = document.getElementById("sync-icon");
+            if (!dot || !label) return;
 
-            text.textContent = label;
-            dot.className = 'w-2 h-2 rounded-full';
-            if (icon) icon.classList.remove('animate-spin');
+            label.textContent = text;
+            dot.className = "w-2 h-2 rounded-full";
+            if (icon) icon.classList.remove("animate-spin");
 
-            if (state === 'syncing') {
-                dot.classList.add('bg-amber-300', 'animate-pulse');
-                if (icon) icon.classList.add('animate-spin');
-            } else if (state === 'ok') {
-                dot.classList.add('bg-emerald-400');
+            if (type === "syncing") {
+                dot.classList.add("bg-amber-300", "animate-pulse");
+                if (icon) icon.classList.add("animate-spin");
+            } else if (type === "synced") {
+                dot.classList.add("bg-emerald-400");
             } else {
-                dot.classList.add('bg-stone-300');
+                dot.classList.add("bg-stone-300");
             }
         }
 
-        function saveToLocalCache() {
+        function saveStateLocally() {
+            appState.updatedAt = Date.now();
             try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
-                    items: itemsState,
-                    guests: participantsState,
-                    updatedAt: Date.now()
-                }));
-            } catch (e) {
-                console.warn('Não foi possível salvar cache local:', e);
+                localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.warn("Erro ao salvar no localStorage:", err);
             }
         }
 
-        function loadFromLocalCache() {
+        function loadStateLocally() {
             try {
-                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-                if (!raw) return false;
+                const raw = localStorage.getItem(STORAGE_STATE_KEY);
+                if (!raw) return;
                 const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed.items) && parsed.items.length > 0) {
-                    itemsState = mergeWithDefaultItems(parsed.items);
-                }
-                if (Array.isArray(parsed.guests)) {
-                    participantsState = parsed.guests;
-                }
-                return true;
-            } catch (e) {
-                return false;
+                applyIncomingState(parsed);
+            } catch (err) {
+                console.warn("Erro ao ler cache local:", err);
             }
         }
 
-        function mergeWithDefaultItems(incomingItems) {
-            const map = new Map();
-            DEFAULT_ITEMS.forEach(def => map.set(def.id, { ...def }));
+        function applyIncomingState(incoming) {
+            if (!incoming || typeof incoming !== "object") return;
 
-            incomingItems.forEach((inc, idx) => {
-                if (!inc) return;
-                const id = inc.id || inc.itemId || ('sheet-item-' + idx);
-                const dishName = inc.name || inc.dish || inc.itemName || '';
-                const existingById = map.get(id);
-                const existingByName = !existingById && dishName
-                    ? Array.from(map.values()).find(d => d.name.toLowerCase() === dishName.toLowerCase())
-                    : null;
+            if (Array.isArray(incoming.guests)) {
+                appState.guests = incoming.guests;
+            }
 
-                const target = existingById || existingByName;
-                if (target) {
-                    target.reservedBy = inc.reservedBy || inc.guestName || null;
-                    target.reservedByUid = inc.reservedByUid || null;
-                    if (inc.desc) target.desc = inc.desc;
-                } else if (dishName) {
-                    map.set(id, {
-                        id,
-                        name: dishName,
-                        category: inc.category || 'Pratos Principais',
-                        emoji: inc.emoji || '🍽️',
-                        desc: inc.desc || 'Contribuição especial de família.',
-                        reservedBy: inc.reservedBy || inc.guestName || null,
-                        reservedByUid: inc.reservedByUid || null,
-                        order: inc.order || (map.size + 1),
-                        isCustom: true
-                    });
-                }
-            });
+            if (Array.isArray(incoming.dishes) && incoming.dishes.length > 0) {
+                // Mescla mantendo os 25 padrões + quaisquer pratos personalizados adicionados
+                const map = new Map();
+                INITIAL_DISHES.forEach(d => map.set(d.id, { ...d }));
 
-            return Array.from(map.values()).sort((a, b) => (a.order || 99) - (b.order || 99));
+                incoming.dishes.forEach(inc => {
+                    if (!inc || !inc.id) return;
+                    if (map.has(inc.id)) {
+                        const existing = map.get(inc.id);
+                        existing.reservedBy = inc.reservedBy || null;
+                    } else {
+                        map.set(inc.id, {
+                            id: inc.id,
+                            name: inc.name || "Prato Extra",
+                            category: inc.category || "Pratos Principais",
+                            emoji: inc.emoji || "🍽️",
+                            desc: inc.desc || "Contribuição especial da família.",
+                            reservedBy: inc.reservedBy || null,
+                            isCustom: true
+                        });
+                    }
+                });
+
+                appState.dishes = Array.from(map.values());
+            }
         }
 
-        // Leitura bidirecional (GET) da Planilha Google
-        async function fetchFromGoogleSheets(silent = true) {
-            const url = getActiveScriptUrl();
-            if (!url) return false;
+        // Busca estado atualizado via GET
+        async function fetchStateFromSheet(showFeedback = false) {
+            const url = getScriptUrl();
+            setSyncIndicator("syncing", "Sincronizando...");
 
-            setSyncPillStatus('syncing', 'Sincronizando...');
             try {
-                const fetchUrl = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
-                const response = await fetch(fetchUrl, { method: 'GET' });
-                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const response = await fetch(url + "?t=" + Date.now(), { method: "GET" });
+                if (!response.ok) throw new Error("Falha HTTP " + response.status);
 
                 const data = await response.json();
-                let applied = false;
-
-                // Formato 1: Objeto de estado completo { items: [...], guests: [...] }
-                if (data && !Array.isArray(data) && Array.isArray(data.items) && data.items.length > 0) {
-                    itemsState = mergeWithDefaultItems(data.items);
-                    if (Array.isArray(data.guests)) {
-                        participantsState = data.guests;
-                    }
-                    applied = true;
-                }
-                // Formato 2: Lista de objetos [{ id/itemId, dish/name, category, guestName/reservedBy, partySize/seats }]
-                else if (Array.isArray(data) && data.length > 0) {
-                    if (typeof data[0] === 'object' && !Array.isArray(data[0])) {
-                        itemsState = mergeWithDefaultItems(data);
-                        const guestMap = new Map();
-                        data.forEach((row, idx) => {
-                            const gName = (row.guestName || row.reservedBy || '').trim();
-                            if (gName && !guestMap.has(gName.toLowerCase())) {
-                                guestMap.set(gName.toLowerCase(), {
-                                    id: 'sheet-guest-' + idx,
-                                    name: gName,
-                                    seats: Number(row.partySize || row.seats) || 1,
-                                    createdAt: Date.now() + idx
-                                });
-                            }
-                        });
-                        if (guestMap.size > 0) {
-                            participantsState = Array.from(guestMap.values());
-                        }
-                        applied = true;
-                    }
-                    // Formato 3: Matriz de linhas da planilha [[Data, Ação, Participante, Pessoas, Item, Categoria], ...]
-                    else if (Array.isArray(data[0])) {
-                        const rows = data.slice(1); // Ignora cabeçalho
-                        const tempItems = DEFAULT_ITEMS.map(d => ({ ...d }));
-                        const guestMap = new Map();
-
-                        rows.forEach((cols, idx) => {
-                            const action = String(cols[1] || '');
-                            const gName = String(cols[2] || '').trim();
-                            const seats = Number(cols[3]) || 1;
-                            const dishName = String(cols[4] || '').trim();
-                            const cat = String(cols[5] || 'Pratos Principais').trim();
-
-                            if (gName && gName !== '-') {
-                                guestMap.set(gName.toLowerCase(), {
-                                    id: 'row-guest-' + idx,
-                                    name: gName,
-                                    seats,
-                                    createdAt: idx
-                                });
-                            }
-
-                            if (dishName && dishName !== '-') {
-                                const found = tempItems.find(i => i.name.toLowerCase() === dishName.toLowerCase());
-                                if (action.toLowerCase().includes('cancel')) {
-                                    if (found) found.reservedBy = null;
-                                } else if (found) {
-                                    found.reservedBy = gName || null;
-                                } else {
-                                    tempItems.push({
-                                        id: 'row-item-' + idx,
-                                        name: dishName,
-                                        category: cat,
-                                        emoji: '🍽️',
-                                        desc: 'Contribuição especial de família.',
-                                        reservedBy: gName || null,
-                                        order: tempItems.length + 1
-                                    });
-                                }
-                            }
-                        });
-
-                        itemsState = tempItems;
-                        if (guestMap.size > 0) {
-                            participantsState = Array.from(guestMap.values());
-                        }
-                        applied = true;
-                    }
-                }
-
-                if (applied) {
-                    saveToLocalCache();
+                if (data && (Array.isArray(data.dishes) || Array.isArray(data.guests))) {
+                    applyIncomingState(data);
+                    saveStateLocally();
                     renderAll();
                 }
 
-                setSyncPillStatus('ok', 'Sincronizado com a Planilha');
-                if (!silent) showToast('Dados atualizados da Planilha Google! 📊', 'success');
-                return true;
-            } catch (err) {
-                console.warn('Leitura GET da Planilha Google indisponível (usando cache/nuvem local):', err);
-                setSyncPillStatus('fallback', 'Planilha Conectada (Envio Ativo)');
-                if (!silent) {
-                    showToast('Envio para planilha ativo. Verifique se o doGet está publicado como "Qualquer pessoa".', 'info');
+                setSyncIndicator("synced", "Sincronizado com a planilha");
+                if (showFeedback) {
+                    showToast("Lista atualizada com a planilha! 📊", "success");
                 }
-                return false;
+            } catch (err) {
+                console.warn("GET indisponível ou sem dados remotos ainda:", err);
+                setSyncIndicator("local", "Modo local");
+                if (showFeedback) {
+                    showToast("Operando em modo local (envio ativo para planilha).", "info");
+                }
             }
         }
 
-        window.manualRefreshFromSheets = async function() {
-            await fetchFromGoogleSheets(false);
-        };
-
-        // Inicialização
-        async function initApp() {
-            lucide.createIcons();
-            setupFilterListeners();
-            updateSheetsUI();
-
-            // Preencher nome salvo em memória de sessão se houver
-            const nameInput = document.getElementById('guest-name');
-            nameInput.addEventListener('input', () => {
-                updateActiveUserBar();
-                renderMenu();
-            });
-
-            // Carregar cache local imediatamente para exibição instantânea
-            const hasCache = loadFromLocalCache();
-            if (!hasCache) {
-                itemsState = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-            }
+        // Salva localmente + Envia via POST (text/plain para evitar preflight CORS)
+        async function persistAndSync(logItem) {
+            saveStateLocally();
             renderAll();
 
-            // Buscar estado atualizado da Planilha Google (URL fixa integrada)
-            await fetchFromGoogleSheets(true);
-
-            // Auto-sync a cada 30 segundos para manter todos os convidados atualizados
-            if (autoSyncTimer) clearInterval(autoSyncTimer);
-            autoSyncTimer = setInterval(() => {
-                fetchFromGoogleSheets(true);
-            }, 30000);
-
-            if (!firebaseConfig) {
-                return;
-            }
+            const url = getScriptUrl();
+            setSyncIndicator("syncing", "Sincronizando...");
 
             try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                // Autenticação obrigatória antes de consultas
-                if (initialAuthToken) {
-                    await signInWithCustomToken(auth, initialAuthToken);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                onAuthStateChanged(auth, (user) => {
-                    if (user) {
-                        currentUser = user;
-                        subscribeToRealtimeData();
-                    }
+                await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "syncState",
+                        state: appState,
+                        log: logItem
+                    })
                 });
-            } catch (error) {
-                console.error("Erro ao inicializar Firebase:", error);
+                setSyncIndicator("synced", "Sincronizado com a planilha");
+            } catch (err) {
+                console.warn("Falha no envio POST:", err);
+                setSyncIndicator("local", "Modo local");
             }
         }
 
-        // Assinatura em Tempo Real (Firestore)
-        function subscribeToRealtimeData() {
-            if (!db || !currentUser) return;
-
-            // 1. Escutar Itens do Cardápio
-            const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'natal_items');
-            onSnapshot(itemsCol, async (snapshot) => {
-                if (snapshot.empty && !isSeeding) {
-                    isSeeding = true;
-                    await seedDefaultItems();
-                    isSeeding = false;
-                    return;
-                }
-
-                const loaded = [];
-                snapshot.forEach((docSnap) => {
-                    loaded.push({ id: docSnap.id, ...docSnap.data() });
-                });
-
-                // Garantir que as novas opções (item-17 a item-25) também apareçam caso o banco já existisse com as 16 iniciais
-                if (!isSeeding && loaded.length > 0) {
-                    const existingIds = new Set(loaded.map(i => i.id));
-                    const missingDefaults = DEFAULT_ITEMS.filter(def => !existingIds.has(def.id));
-                    if (missingDefaults.length > 0) {
-                        isSeeding = true;
-                        for (const missing of missingDefaults) {
-                            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', missing.id);
-                            await setDoc(ref, missing);
-                        }
-                        isSeeding = false;
-                        return;
-                    }
-                }
-
-                // Ordenar em memória
-                loaded.sort((a, b) => (a.order || 99) - (b.order || 99));
-                itemsState = loaded;
-                renderAll();
-            }, (error) => {
-                console.error("Erro ao ler itens:", error);
-            });
-
-            // 2. Escutar Participantes Confirmados
-            const participantsCol = collection(db, 'artifacts', appId, 'public', 'data', 'natal_participants');
-            onSnapshot(participantsCol, (snapshot) => {
-                const loadedParticipants = [];
-                snapshot.forEach((docSnap) => {
-                    loadedParticipants.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                loadedParticipants.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-                participantsState = loadedParticipants;
-                renderAll();
-            }, (error) => {
-                console.error("Erro ao ler participantes:", error);
-            });
-
-            // 3. Escutar Configurações (URL Planilha Google compartilhada)
-            const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
-            onSnapshot(configDoc, (docSnap) => {
-                if (docSnap.exists() && docSnap.data().sheetsWebhookUrl) {
-                    settingsState.sheetsWebhookUrl = docSnap.data().sheetsWebhookUrl;
-                    updateSheetsUI();
-                }
-            }, (error) => {
-                console.error("Erro ao ler config:", error);
-            });
+        function isAnyModalOpen() {
+            const m1 = !document.getElementById("add-dish-modal").classList.contains("hidden");
+            const m2 = !document.getElementById("settings-modal").classList.contains("hidden");
+            return m1 || m2;
         }
 
-        // Popular itens iniciais caso o banco esteja vazio
-        async function seedDefaultItems() {
-            if (!db || !currentUser) return;
-            for (const item of DEFAULT_ITEMS) {
-                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id);
-                await setDoc(ref, item);
-            }
+        window.manualSyncNow = function() {
+            fetchStateFromSheet(true);
+        };
+
+        // =========================================================================
+        // 3. CONTROLE DE PARTICIPANTES (MÁXIMO 15 PESSOAS)
+        // =========================================================================
+        function getTypedName() {
+            return document.getElementById("guest-name-input").value.trim();
         }
 
-        // Obter nome digitado limpo
-        function getTypedGuestName() {
-            return document.getElementById('guest-name').value.trim();
+        function getTypedQty() {
+            return parseInt(document.getElementById("guest-qty-input").value, 10) || 1;
         }
 
-        function getTypedSeats() {
-            return parseInt(document.getElementById('guest-seats').value, 10) || 1;
+        function getTotalGuestsCount() {
+            return appState.guests.reduce((acc, g) => acc + (Number(g.qty) || 1), 0);
         }
 
-        function getTotalConfirmedSeats() {
-            return participantsState.reduce((sum, p) => sum + (Number(p.seats) || 1), 0);
+        function focusNameWithAlert() {
+            const input = document.getElementById("guest-name-input");
+            input.scrollIntoView({ behavior: "smooth", block: "center" });
+            input.focus();
+            input.classList.add("ring-2", "ring-christmas-red", "border-christmas-red");
+            setTimeout(() => {
+                input.classList.remove("ring-2", "ring-christmas-red", "border-christmas-red");
+            }, 2500);
+            showToast("Digite seu nome no topo antes de escolher um prato! ✍️", "warning");
         }
 
-        // Garantir que o participante esteja registrado na lista de até 10 pessoas
-        async function ensureParticipantRegistered(guestName, seatsToAdd = 1) {
-            const normalized = guestName.toLowerCase();
-            const existing = participantsState.find(p => p.name.toLowerCase() === normalized);
-
-            if (existing) {
-                return true; // Já está na lista de participantes
-            }
-
-            const currentTotal = getTotalConfirmedSeats();
-            const remaining = MAX_PARTICIPANTS - currentTotal;
-
-            if (remaining <= 0) {
-                showToast(`As ${MAX_PARTICIPANTS} vagas da ceia já foram preenchidas!`, 'warning');
-                return false;
-            }
-
-            const actualSeats = Math.min(seatsToAdd, remaining);
-            const participantId = 'guest-' + normalized.replace(/[^a-z0-9]/g, '-') + '-' + Date.now().toString().slice(-4);
-
-            const payload = {
-                name: guestName,
-                seats: actualSeats,
-                uid: currentUser ? currentUser.uid : 'local',
-                createdAt: Date.now()
-            };
-
-            if (db && currentUser) {
-                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_participants', participantId);
-                await setDoc(ref, payload);
-            } else {
-                participantsState.push({ id: participantId, ...payload });
-                renderAll();
-            }
-
-            if (actualSeats < seatsToAdd) {
-                showToast(`Restavam apenas ${actualSeats} vaga(s), confirmamos para ${guestName}!`, 'info');
-            }
-
-            return true;
-        }
-
-        // Botão "Confirmar Presença"
-        window.confirmPresenceOnly = async function() {
-            const name = getTypedGuestName();
+        window.handleConfirmGuest = async function() {
+            const name = getTypedName();
             if (!name) {
-                focusNameInputWithWarning();
+                focusNameWithAlert();
                 return;
             }
 
-            const seats = getTypedSeats();
-            const normalized = name.toLowerCase();
-            const existing = participantsState.find(p => p.name.toLowerCase() === normalized);
+            const qty = getTypedQty();
+            const existingIndex = appState.guests.findIndex(g => g.name.toLowerCase() === name.toLowerCase());
 
-            if (existing) {
-                // Atualizar número de pessoas se mudou
-                const currentTotalWithoutMe = getTotalConfirmedSeats() - (Number(existing.seats) || 1);
-                const maxAllowedForMe = MAX_PARTICIPANTS - currentTotalWithoutMe;
-
-                if (maxAllowedForMe <= 0) {
-                    showToast(`Limite de ${MAX_PARTICIPANTS} pessoas já atingido.`, 'warning');
+            if (existingIndex >= 0) {
+                const currentOthers = getTotalGuestsCount() - Number(appState.guests[existingIndex].qty);
+                if (currentOthers + qty > MAX_GUESTS) {
+                    const availableSlots = Math.max(0, MAX_GUESTS - currentOthers);
+                    showToast(`Limite de ${MAX_GUESTS} pessoas excedido! Restam apenas ${availableSlots} vaga(s).`, "error");
                     return;
                 }
-
-                const newSeats = Math.min(seats, maxAllowedForMe);
-                if (db && currentUser) {
-                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_participants', existing.id);
-                    await updateDoc(ref, { seats: newSeats });
-                } else {
-                    existing.seats = newSeats;
-                    renderAll();
-                }
-                showToast(`Presença de ${name} atualizada (${newSeats} pessoa${newSeats > 1 ? 's' : ''})! 🎄`, 'success');
-                saveToLocalCache();
-                syncToGoogleSheets('Atualização Presença', name, newSeats, '-', '-', 'presence');
-                return;
-            }
-
-            const ok = await ensureParticipantRegistered(name, seats);
-            if (ok) {
-                showToast(`Bem-vindo(a) à ceia, ${name}! Presença confirmada. 🎅`, 'success');
-                saveToLocalCache();
-                syncToGoogleSheets('Confirmação Presença', name, seats, '-', '-', 'presence');
-            }
-        };
-
-        // Remover participante
-        window.removeParticipant = async function(participantId, participantName) {
-            if (db && currentUser) {
-                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_participants', participantId);
-                await deleteDoc(ref);
-            } else {
-                participantsState = participantsState.filter(p => p.id !== participantId);
-                renderAll();
-            }
-            saveToLocalCache();
-            showToast(`${participantName} removido(a) da lista de presença.`, 'info');
-            syncToGoogleSheets('Remoção Presença', participantName, 0, '-', '-', 'remove_presence');
-        };
-
-        // Reservar ou Liberar um Item
-        window.toggleItemReservation = async function(itemId) {
-            const item = itemsState.find(i => i.id === itemId);
-            if (!item) return;
-
-            const typedName = getTypedGuestName();
-
-            // Caso 1: Item já está reservado
-            if (item.reservedBy) {
-                const isSameName = typedName && item.reservedBy.toLowerCase() === typedName.toLowerCase();
-                const isSameUid = currentUser && item.reservedByUid === currentUser.uid;
-
-                if (!isSameName && !isSameUid) {
-                    showToast(`Este item já foi reservado por ${item.reservedBy}. Digite o mesmo nome se quiser desmarcar.`, 'warning');
-                    return;
-                }
-
-                const previousOwner = item.reservedBy;
-
-                // Liberar item
-                if (db && currentUser) {
-                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id);
-                    await updateDoc(ref, {
-                        reservedBy: null,
-                        reservedByUid: null
-                    });
-                } else {
-                    item.reservedBy = null;
-                    item.reservedByUid = null;
-                    renderAll();
-                }
-
-                saveToLocalCache();
-                showToast(`"${item.name}" foi liberado novamente.`, 'info');
-                syncToGoogleSheets('Cancelamento Item', previousOwner, 1, item.name, item.category, item.id);
-                return;
-            }
-
-            // Caso 2: Item disponível -> Reservar
-            if (!typedName) {
-                focusNameInputWithWarning();
-                return;
-            }
-
-            // Garantir presença registrada na mesa de 15 pessoas
-            await ensureParticipantRegistered(typedName, getTypedSeats());
-
-            if (db && currentUser) {
-                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id);
-                await updateDoc(ref, {
-                    reservedBy: typedName,
-                    reservedByUid: currentUser.uid
+                appState.guests[existingIndex].name = name;
+                appState.guests[existingIndex].qty = qty;
+                showToast(`Presença de ${name} atualizada (${qty} ${qty > 1 ? "pessoas" : "pessoa"})! 🎄`, "success");
+                await persistAndSync({
+                    action: "Atualização de Presença",
+                    guestName: name,
+                    partySize: qty,
+                    dishName: "-",
+                    category: "Presença"
                 });
-            } else {
-                item.reservedBy = typedName;
-                item.reservedByUid = 'local';
-                renderAll();
+                return;
             }
 
-            saveToLocalCache();
-            showToast(`Maravilha! "${item.name}" reservado por ${typedName}! 🎁`, 'success');
-            syncToGoogleSheets('Reserva Item', typedName, getTypedSeats(), item.name, item.category, item.id);
-        };
-
-        // Remover participante
-        window.removeParticipant = async function(participantId, participantName) {
-            if (db && currentUser) {
-                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_participants', participantId);
-                await deleteDoc(ref);
-            } else {
-                participantsState = participantsState.filter(p => p.id !== participantId);
-                renderAll();
-            }
-            showToast(`${participantName} removido(a) da lista de presença.`, 'info');
-        };
-
-        // Reservar ou Liberar um Item
-        window.toggleItemReservation = async function(itemId) {
-            const item = itemsState.find(i => i.id === itemId);
-            if (!item) return;
-
-            const typedName = getTypedGuestName();
-
-            // Caso 1: Item já está reservado
-            if (item.reservedBy) {
-                const isSameName = typedName && item.reservedBy.toLowerCase() === typedName.toLowerCase();
-                const isSameUid = currentUser && item.reservedByUid === currentUser.uid;
-
-                if (!isSameName && !isSameUid) {
-                    showToast(`Este item já foi reservado por ${item.reservedBy}. Digite o mesmo nome se quiser desmarcar.`, 'warning');
-                    return;
-                }
-
-                // Liberar item
-                if (db && currentUser) {
-                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id);
-                    await updateDoc(ref, {
-                        reservedBy: null,
-                        reservedByUid: null
-                    });
+            // Novo convidado
+            const currentTotal = getTotalGuestsCount();
+            if (currentTotal + qty > MAX_GUESTS) {
+                const remaining = Math.max(0, MAX_GUESTS - currentTotal);
+                if (remaining === 0) {
+                    showToast(`Todas as ${MAX_GUESTS} vagas da ceia já foram preenchidas!`, "error");
                 } else {
-                    item.reservedBy = null;
-                    item.reservedByUid = null;
-                    renderAll();
+                    showToast(`Restam apenas ${remaining} vaga(s) para atingir o limite de ${MAX_GUESTS} pessoas.`, "warning");
                 }
-
-                showToast(`"${item.name}" foi liberado novamente.`, 'info');
-                syncToGoogleSheets('Cancelamento Item', item.reservedBy, 1, item.name, item.category);
                 return;
             }
 
-            // Caso 2: Item disponível -> Reservar
-            if (!typedName) {
-                focusNameInputWithWarning();
-                return;
-            }
+            appState.guests.push({
+                id: "guest-" + Date.now(),
+                name: name,
+                qty: qty
+            });
 
-            // Garantir presença registrada na mesa de 10 pessoas
-            await ensureParticipantRegistered(typedName, getTypedSeats());
-
-            if (db && currentUser) {
-                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id);
-                await updateDoc(ref, {
-                    reservedBy: typedName,
-                    reservedByUid: currentUser.uid
-                });
-            } else {
-                item.reservedBy = typedName;
-                item.reservedByUid = 'local';
-                renderAll();
-            }
-
-            showToast(`Maravilha! "${item.name}" reservado por ${typedName}! 🎁`, 'success');
-            syncToGoogleSheets('Reserva Item', typedName, getTypedSeats(), item.name, item.category);
+            showToast(`Presença confirmada para ${name} (${qty} ${qty > 1 ? "pessoas" : "pessoa"})! 🎅`, "success");
+            await persistAndSync({
+                action: "Confirmação de Presença",
+                guestName: name,
+                partySize: qty,
+                dishName: "-",
+                category: "Presença"
+            });
         };
 
-        // Adicionar Item Personalizado
-        window.handleAddCustomItem = async function(e) {
-            e.preventDefault();
-            const itemName = document.getElementById('custom-item-name').value.trim();
-            const category = document.getElementById('custom-item-category').value;
-            const desc = document.getElementById('custom-item-desc').value.trim() || 'Contribuição especial de família.';
-            const shouldReserve = document.getElementById('custom-item-reserve').checked;
-            const typedName = getTypedGuestName();
+        window.editGuestBadge = function(guestId) {
+            const guest = appState.guests.find(g => g.id === guestId);
+            if (!guest) return;
+            document.getElementById("guest-name-input").value = guest.name;
+            document.getElementById("guest-qty-input").value = String(Math.min(5, Math.max(1, guest.qty)));
+            document.getElementById("guest-name-input").focus();
+            showToast(`Editando ${guest.name}: altere a quantidade e clique em Confirmar / Atualizar.`, "info");
+        };
 
-            if (!itemName) return;
+        window.removeGuestBadge = async function(guestId) {
+            const guest = appState.guests.find(g => g.id === guestId);
+            if (!guest) return;
+
+            appState.guests = appState.guests.filter(g => g.id !== guestId);
+            showToast(`${guest.name} removido(a) da lista de convidados.`, "info");
+            await persistAndSync({
+                action: "Remoção de Presença",
+                guestName: guest.name,
+                partySize: guest.qty,
+                dishName: "-",
+                category: "Presença"
+            });
+        };
+
+        // =========================================================================
+        // 4. RESERVA / DESMARCAÇÃO E CADASTRO DE NOVOS PRATOS
+        // =========================================================================
+        window.reserveDish = async function(dishId) {
+            const name = getTypedName();
+            if (!name) {
+                focusNameWithAlert();
+                return;
+            }
+
+            const dish = appState.dishes.find(d => d.id === dishId);
+            if (!dish) return;
+
+            if (dish.reservedBy) {
+                showToast(`Este prato já foi reservado por ${dish.reservedBy}.`, "warning");
+                return;
+            }
+
+            // Se a pessoa ainda não está na lista de convidados e há vaga, registra automaticamente
+            const alreadyInGuests = appState.guests.some(g => g.name.toLowerCase() === name.toLowerCase());
+            let partySize = getTypedQty();
+
+            if (!alreadyInGuests) {
+                const currentTotal = getTotalGuestsCount();
+                if (currentTotal >= MAX_GUESTS) {
+                    showToast(`Atenção: as ${MAX_GUESTS} vagas de presença já estão cheias, mas reservamos o prato no seu nome!`, "warning");
+                } else {
+                    const allowedQty = Math.min(partySize, MAX_GUESTS - currentTotal);
+                    appState.guests.push({
+                        id: "guest-" + Date.now(),
+                        name: name,
+                        qty: allowedQty
+                    });
+                    partySize = allowedQty;
+                }
+            } else {
+                const foundG = appState.guests.find(g => g.name.toLowerCase() === name.toLowerCase());
+                if (foundG) partySize = foundG.qty;
+            }
+
+            dish.reservedBy = name;
+            showToast(`"${dish.name}" reservado por ${name}! 🎁`, "success");
+
+            await persistAndSync({
+                action: "Reserva de Prato",
+                guestName: name,
+                partySize: partySize,
+                dishName: dish.name,
+                category: dish.category
+            });
+        };
+
+        window.unreserveDish = async function(dishId) {
+            const dish = appState.dishes.find(d => d.id === dishId);
+            if (!dish || !dish.reservedBy) return;
+
+            const previousPerson = dish.reservedBy;
+            dish.reservedBy = null;
+            showToast(`"${dish.name}" foi desmarcado e está disponível novamente.`, "info");
+
+            await persistAndSync({
+                action: "Desmarcação de Prato",
+                guestName: previousPerson,
+                partySize: "-",
+                dishName: dish.name,
+                category: dish.category
+            });
+        };
+
+        window.openAddDishModal = function() {
+            document.getElementById("add-dish-modal").classList.remove("hidden");
+            document.getElementById("new-dish-name").focus();
+        };
+
+        window.closeAddDishModal = function() {
+            document.getElementById("add-dish-modal").classList.add("hidden");
+        };
+
+        window.handleCreateCustomDish = async function(event) {
+            event.preventDefault();
+            const dishName = document.getElementById("new-dish-name").value.trim();
+            const category = document.getElementById("new-dish-category").value;
+            const desc = document.getElementById("new-dish-desc").value.trim() || "Sugestão especial adicionada pela família.";
+            const shouldReserve = document.getElementById("new-dish-reserve").checked;
+            const typedName = getTypedName();
+
+            if (!dishName) return;
 
             if (shouldReserve && !typedName) {
-                closeCustomItemModal();
-                focusNameInputWithWarning();
+                closeAddDishModal();
+                focusNameWithAlert();
                 return;
             }
 
-            const emojiMap = {
-                'Pratos Principais': '🍽️',
-                'Acompanhamentos': '🥘',
-                'Sobremesas': '🍨',
-                'Bebidas & Entradas': '🍷'
+            const emojiByCat = {
+                "Pratos Principais": "🍽️",
+                "Acompanhamentos": "🥘",
+                "Sobremesas": "🍨",
+                "Entradas & Bebidas": "🍷"
             };
 
-            const newId = 'custom-' + Date.now();
-            const newItem = {
-                id: newId,
-                name: itemName,
+            const newDish = {
+                id: "custom-" + Date.now(),
+                name: dishName,
                 category: category,
-                emoji: emojiMap[category] || '✨',
+                emoji: emojiByCat[category] || "✨",
                 desc: desc,
                 reservedBy: shouldReserve ? typedName : null,
-                reservedByUid: shouldReserve && currentUser ? currentUser.uid : null,
-                order: itemsState.length + 1,
                 isCustom: true
             };
 
             if (shouldReserve) {
-                await ensureParticipantRegistered(typedName, getTypedSeats());
-            }
-
-            if (db && currentUser) {
-                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', newId);
-                await setDoc(ref, newItem);
-            } else {
-                itemsState.push(newItem);
-                renderAll();
-            }
-
-            document.getElementById('custom-item-form').reset();
-            document.getElementById('custom-item-reserve').checked = true;
-            closeCustomItemModal();
-
-            saveToLocalCache();
-            showToast(`"${itemName}" adicionado ao cardápio da ceia!`, 'success');
-            if (shouldReserve) {
-                syncToGoogleSheets('Novo Item + Reserva', typedName, getTypedSeats(), itemName, category, newId);
-            } else {
-                syncToGoogleSheets('Novo Item Adicionado', typedName || 'Organizador', 0, itemName, category, newId);
-            }
-        };
-
-        // Enviar dados para Google Sheets (POST sem bloqueio de preflight CORS)
-        async function syncToGoogleSheets(action, guestName, seats, itemName, category, itemId = '') {
-            const url = getActiveScriptUrl();
-            if (!url) return;
-
-            setSyncPillStatus('syncing', 'Salvando na Planilha...');
-            try {
-                await fetch(url, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action,
-                        itemId,
-                        dish: itemName,
-                        itemName,
-                        category,
-                        guestName,
-                        partySize: seats,
-                        seats,
-                        timestamp: new Date().toISOString(),
-                        state: {
-                            items: itemsState,
-                            guests: participantsState
-                        }
-                    })
-                });
-                setSyncPillStatus('ok', 'Sincronizado com a Planilha');
-            } catch (err) {
-                console.warn('Falha ao enviar para Planilha Google:', err);
-                setSyncPillStatus('fallback', 'Salvo localmente (Offline)');
-            }
-        }
-
-        // Salvar URL da Planilha Google
-        window.saveSheetsConfig = async function() {
-            const urlInput = document.getElementById('sheets-webhook-url').value.trim() || DEFAULT_SCRIPT_URL;
-            settingsState.sheetsWebhookUrl = urlInput;
-            localStorage.setItem(LOCAL_URL_KEY, urlInput);
-
-            if (db && currentUser) {
-                const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
-                await setDoc(configDoc, { sheetsWebhookUrl: urlInput }, { merge: true });
-            }
-
-            updateSheetsUI();
-            await syncToGoogleSheets('Conexão Testada', getTypedGuestName() || 'Organizador', 1, 'Teste de Conexão (15 vagas)', 'Configuração', 'test');
-            showToast('URL salva e sincronizada com a Planilha Google! 📊', 'success');
-        };
-
-        // Sincronizar todos os dados atuais com a Planilha Google sob demanda
-        window.syncAllToGoogleSheetsNow = async function() {
-            const urlInput = document.getElementById('sheets-webhook-url').value.trim() || DEFAULT_SCRIPT_URL;
-            if (urlInput !== settingsState.sheetsWebhookUrl) {
-                settingsState.sheetsWebhookUrl = urlInput;
-                localStorage.setItem(LOCAL_URL_KEY, urlInput);
-                if (db && currentUser) {
-                    const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
-                    await setDoc(configDoc, { sheetsWebhookUrl: urlInput }, { merge: true });
+                const alreadyInGuests = appState.guests.some(g => g.name.toLowerCase() === typedName.toLowerCase());
+                const currentTotal = getTotalGuestsCount();
+                if (!alreadyInGuests && currentTotal < MAX_GUESTS) {
+                    const allowedQty = Math.min(getTypedQty(), MAX_GUESTS - currentTotal);
+                    appState.guests.push({
+                        id: "guest-" + Date.now(),
+                        name: typedName,
+                        qty: allowedQty
+                    });
                 }
-                updateSheetsUI();
             }
 
-            const chosenItems = itemsState.filter(i => i.reservedBy);
-            if (chosenItems.length === 0 && participantsState.length === 0) {
-                await syncToGoogleSheets('Sincronização Inicial', getTypedGuestName() || 'Organizador', 1, 'Cardápio 25 opções / 15 vagas', 'Sistema', 'init');
-                showToast('Estado atual enviado para sua Planilha Google! ✅', 'success');
-                return;
-            }
+            appState.dishes.push(newDish);
+            document.getElementById("add-dish-form").reset();
+            document.getElementById("new-dish-reserve").checked = true;
+            closeAddDishModal();
 
-            for (const item of chosenItems) {
-                const p = participantsState.find(part => part.name.toLowerCase() === item.reservedBy.toLowerCase());
-                await syncToGoogleSheets('Sincronização Manual', item.reservedBy, p ? p.seats : 1, item.name, item.category, item.id);
-            }
-
-            showToast(`${chosenItems.length} reserva(s) enviada(s) para a Planilha Google! 📊`, 'success');
+            showToast(`"${dishName}" adicionado ao cardápio! 🎄`, "success");
+            await persistAndSync({
+                action: shouldReserve ? "Novo Prato + Reserva" : "Novo Prato Sugerido",
+                guestName: typedName || "Convidado",
+                partySize: shouldReserve ? getTypedQty() : "-",
+                dishName: dishName,
+                category: category
+            });
         };
 
-        function updateSheetsUI() {
-            const url = getActiveScriptUrl();
-            const input = document.getElementById('sheets-webhook-url');
-            const badge = document.getElementById('sheets-badge');
-            const footer = document.getElementById('sheets-status-footer');
+        // =========================================================================
+        // 5. WHATSAPP & PAINEL DE CONFIGURAÇÕES
+        // =========================================================================
+        window.shareWhatsApp = function() {
+            const totalGuests = getTotalGuestsCount();
+            const reservedDishes = appState.dishes.filter(d => d.reservedBy);
+            const availableDishes = appState.dishes.filter(d => !d.reservedBy);
 
-            if (input && input.value !== url) input.value = url;
+            let msg = `🎄 *CEIA DE NATAL EM FAMÍLIA* 🎄\n\n`;
+            msg += `👥 *Participantes Confirmados:* ${totalGuests}/${MAX_GUESTS} vagas\n`;
 
-            if (url) {
-                badge.textContent = 'Conectado';
-                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-                footer.innerHTML = '📊 Planilha Google: <span class="text-emerald-700 font-semibold">Conectada e sincronizando automaticamente</span>';
+            if (appState.guests.length > 0) {
+                appState.guests.forEach(g => {
+                    msg += `  • ${g.name} (${g.qty} ${g.qty > 1 ? "pessoas" : "pessoa"})\n`;
+                });
             } else {
-                badge.textContent = 'Desconectado';
-                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600';
-                footer.textContent = 'Planilha Google: Não conectada';
+                msg += `  _Nenhuma presença confirmada ainda._\n`;
             }
-        }
 
-        // Exportar e Importar JSON
-        window.exportStateJSON = function() {
-            const payload = {
-                exportedAt: new Date().toISOString(),
-                maxParticipants: MAX_PARTICIPANTS,
-                items: itemsState,
-                guests: participantsState
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'ceia-natal-familia-backup.json';
-            a.click();
-            URL.revokeObjectURL(a.href);
-            showToast('Arquivo JSON exportado com sucesso!', 'success');
+            msg += `\n🍽️ *O QUE CADA UM VAI LEVAR (${reservedDishes.length}):*\n`;
+            if (reservedDishes.length > 0) {
+                reservedDishes.forEach(d => {
+                    msg += `  • ${d.emoji} ${d.name} — *${d.reservedBy}*\n`;
+                });
+            } else {
+                msg += `  _Nenhum prato escolhido ainda._\n`;
+            }
+
+            if (availableDishes.length > 0) {
+                msg += `\n📝 *AINDA DISPONÍVEL (${availableDishes.length} opções):*\n`;
+                availableDishes.slice(0, 8).forEach(d => {
+                    msg += `  • ${d.name}\n`;
+                });
+                if (availableDishes.length > 8) {
+                    msg += `  _...e mais ${availableDishes.length - 8} opções na página!_\n`;
+                }
+            }
+
+            msg += `\nAcesse o link e escolha o seu prato! 🎅✨`;
+            window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
         };
 
-        window.importStateJSON = function(event) {
+        window.openSettingsModal = function() {
+            document.getElementById("settings-script-url").value = getScriptUrl();
+            document.getElementById("settings-modal").classList.remove("hidden");
+        };
+
+        window.closeSettingsModal = function() {
+            document.getElementById("settings-modal").classList.add("hidden");
+        };
+
+        window.saveCustomScriptUrl = function() {
+            const val = document.getElementById("settings-script-url").value.trim() || DEFAULT_SCRIPT_URL;
+            localStorage.setItem(STORAGE_URL_KEY, val);
+            showToast("URL do Google Apps Script salva!", "success");
+        };
+
+        window.testAndSyncNow = async function() {
+            saveCustomScriptUrl();
+            await persistAndSync({
+                action: "Teste / Sincronização Manual",
+                guestName: getTypedName() || "Organizador",
+                partySize: "-",
+                dishName: "Sincronização completa",
+                category: "Sistema"
+            });
+            await fetchStateFromSheet(true);
+        };
+
+        window.copyAppsScriptCode = function() {
+            const text = document.getElementById("apps-script-snippet").innerText;
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+            showToast("Código do Google Apps Script copiado! 📋", "success");
+        };
+
+        window.exportBackupJSON = function() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "backup-ceia-natal.json";
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast("Backup JSON exportado!", "success");
+        };
+
+        window.importBackupJSON = function(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async (e) => {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (Array.isArray(parsed.items)) {
-                        itemsState = mergeWithDefaultItems(parsed.items);
-                    }
-                    if (Array.isArray(parsed.guests)) {
-                        participantsState = parsed.guests;
-                    }
-                    saveToLocalCache();
-                    renderAll();
-                    await syncToGoogleSheets('Importação JSON', getTypedGuestName() || 'Organizador', 1, 'Backup restaurado', 'Sistema', 'import');
-                    showToast('Backup JSON importado e sincronizado!', 'success');
+                    applyIncomingState(parsed);
+                    await persistAndSync({
+                        action: "Importação de Backup JSON",
+                        guestName: getTypedName() || "Organizador",
+                        partySize: "-",
+                        dishName: "Restauração JSON",
+                        category: "Sistema"
+                    });
+                    showToast("Backup JSON importado e sincronizado!", "success");
                 } catch (err) {
-                    showToast('Arquivo JSON inválido.', 'error');
+                    showToast("Arquivo JSON inválido.", "error");
                 }
             };
             reader.readAsText(file);
-            event.target.value = '';
+            event.target.value = "";
         };
 
-        // Enviar dados para Google Sheets (se configurado)
-        async function syncToGoogleSheets(action, guestName, seats, itemName, category) {
-            const url = settingsState.sheetsWebhookUrl;
-            if (!url) return;
-
-            try {
-                await fetch(url, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action,
-                        guestName,
-                        seats,
-                        itemName,
-                        category
-                    })
-                });
-            } catch (err) {
-                console.warn('Falha silenciosa ao enviar para Planilha Google:', err);
-            }
-        }
-
-        // Salvar URL da Planilha Google
-        window.saveSheetsConfig = async function() {
-            const urlInput = document.getElementById('sheets-webhook-url').value.trim();
-            settingsState.sheetsWebhookUrl = urlInput;
-
-            if (db && currentUser) {
-                const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
-                await setDoc(configDoc, { sheetsWebhookUrl: urlInput }, { merge: true });
-            }
-
-            updateSheetsUI();
-            if (urlInput) {
-                await syncToGoogleSheets('Conexão Testada', getTypedGuestName() || 'Organizador', 1, 'Teste de Conexão (15 vagas)', 'Configuração');
-                showToast('URL salva e teste enviado para a Planilha Google! 📊', 'success');
-            } else {
-                showToast('Conexão com planilha removida.', 'info');
-            }
-        };
-
-        // Sincronizar todos os dados atuais com a Planilha Google sob demanda
-        window.syncAllToGoogleSheetsNow = async function() {
-            const urlInput = document.getElementById('sheets-webhook-url').value.trim();
-            if (!urlInput) {
-                showToast('Cole primeiro a URL do Web App do Google Apps Script.', 'warning');
-                document.getElementById('sheets-webhook-url').focus();
-                return;
-            }
-
-            if (urlInput !== settingsState.sheetsWebhookUrl) {
-                settingsState.sheetsWebhookUrl = urlInput;
-                if (db && currentUser) {
-                    const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
-                    await setDoc(configDoc, { sheetsWebhookUrl: urlInput }, { merge: true });
-                }
-                updateSheetsUI();
-            }
-
-            const chosenItems = itemsState.filter(i => i.reservedBy);
-            if (chosenItems.length === 0 && participantsState.length === 0) {
-                await syncToGoogleSheets('Teste de Sincronização', getTypedGuestName() || 'Organizador', 1, 'Lista pronta (25 opções / 15 vagas)', 'Sistema');
-                showToast('Ping de teste enviado para sua Planilha Google! ✅', 'success');
-                return;
-            }
-
-            for (const item of chosenItems) {
-                const p = participantsState.find(part => part.name.toLowerCase() === item.reservedBy.toLowerCase());
-                await syncToGoogleSheets('Sincronização Manual', item.reservedBy, p ? p.seats : 1, item.name, item.category);
-            }
-
-            showToast(`${chosenItems.length} reserva(s) enviada(s) para a Planilha Google! 📊`, 'success');
-        };
-
-        function updateSheetsUI() {
-            const url = settingsState.sheetsWebhookUrl || '';
-            const input = document.getElementById('sheets-webhook-url');
-            const badge = document.getElementById('sheets-badge');
-            const footer = document.getElementById('sheets-status-footer');
-
-            if (input && input.value !== url) input.value = url;
-
-            if (url) {
-                badge.textContent = 'Conectado';
-                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-                footer.innerHTML = '📊 Planilha Google: <span class="text-emerald-700 font-semibold">Conectada e sincronizando</span>';
-            } else {
-                badge.textContent = 'Desconectado';
-                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600';
-                footer.textContent = 'Planilha Google: Não conectada (usando nuvem em tempo real)';
-            }
-        }
-
-        // Resetar toda a lista (Admin)
-        window.showResetConfirm = function() {
-            const area = document.getElementById('reset-confirm-area');
-            area.innerHTML = `
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-semibold text-red-700">Tem certeza? Isso apagará todas as reservas atuais:</span>
-                    <button onclick="executeFullReset()" class="px-3 py-1.5 bg-christmas-red text-white text-xs font-bold rounded-lg cursor-pointer">
-                        Sim, Resetar Tudo
+        window.askResetConfirmation = function() {
+            const wrapper = document.getElementById("reset-btn-wrapper");
+            wrapper.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <button onclick="executeResetData()" class="px-3 py-1.5 bg-christmas-red text-white text-xs font-bold rounded-lg cursor-pointer">
+                        Confirmar Reset
                     </button>
-                    <button onclick="cancelResetConfirm()" class="px-3 py-1.5 bg-stone-200 text-stone-700 text-xs font-semibold rounded-lg cursor-pointer">
+                    <button onclick="cancelResetData()" class="px-3 py-1.5 bg-stone-200 text-stone-700 text-xs font-semibold rounded-lg cursor-pointer">
                         Cancelar
                     </button>
                 </div>
             `;
         };
 
-        window.cancelResetConfirm = function() {
-            const area = document.getElementById('reset-confirm-area');
-            area.innerHTML = `
-                <button onclick="showResetConfirm()" class="px-4 py-2 bg-white border border-red-300 text-christmas-red hover:bg-red-50 text-xs font-semibold rounded-xl transition cursor-pointer">
-                    Restaurar Lista Original (25 Itens)
+        window.cancelResetData = function() {
+            document.getElementById("reset-btn-wrapper").innerHTML = `
+                <button onclick="askResetConfirmation()" class="px-3.5 py-2 bg-white border border-red-300 text-christmas-red hover:bg-red-50 text-xs font-semibold rounded-xl transition cursor-pointer">
+                    Resetar Dados
                 </button>
             `;
         };
 
-        window.executeFullReset = async function() {
-            if (db && currentUser) {
-                // Apagar itens atuais e participantes
-                for (const item of itemsState) {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id));
-                }
-                for (const p of participantsState) {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'natal_participants', p.id));
-                }
-                await seedDefaultItems();
-            } else {
-                itemsState = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-                participantsState = [];
-                renderAll();
-            }
-
-            cancelResetConfirm();
+        window.executeResetData = async function() {
+            appState = {
+                guests: [],
+                dishes: JSON.parse(JSON.stringify(INITIAL_DISHES)),
+                updatedAt: Date.now()
+            };
+            cancelResetData();
             closeSettingsModal();
-            showToast('Lista restaurada para o padrão original!', 'success');
+            showToast("Dados resetados para a lista original de 25 pratos.", "info");
+            await persistAndSync({
+                action: "Reset Geral da Lista",
+                guestName: "Organizador",
+                partySize: 0,
+                dishName: "Lista restaurada",
+                category: "Sistema"
+            });
         };
 
-        // Compartilhar Resumo no WhatsApp
-        window.shareWhatsApp = function() {
-            const totalSeats = getTotalConfirmedSeats();
-            const chosenItems = itemsState.filter(i => i.reservedBy);
-            const availableItems = itemsState.filter(i => !i.reservedBy);
-
-            let text = `🎄 *CEIA DE NATAL EM FAMÍLIA* 🎄\n\n`;
-            text += `👥 *Participantes:* ${totalSeats} de ${MAX_PARTICIPANTS} confirmados\n`;
-
-            if (participantsState.length > 0) {
-                participantsState.forEach(p => {
-                    text += `  • ${p.name} (${p.seats} ${p.seats > 1 ? 'pessoas' : 'pessoa'})\n`;
-                });
-            }
-
-            text += `\n✅ *O QUE JÁ ESTÁ GARANTIDO (${chosenItems.length}):*\n`;
-            if (chosenItems.length === 0) {
-                text += `  _Nenhum item escolhido ainda._\n`;
-            } else {
-                chosenItems.forEach(i => {
-                    text += `  • ${i.emoji} ${i.name} — *${i.reservedBy}*\n`;
-                });
-            }
-
-            if (availableItems.length > 0) {
-                text += `\n📝 *AINDA DISPONÍVEL PARA LEVAR:*\n`;
-                availableItems.slice(0, 8).forEach(i => {
-                    text += `  • ${i.name}\n`;
-                });
-                if (availableItems.length > 8) {
-                    text += `  _...e mais ${availableItems.length - 8} opções na página!_\n`;
-                }
-            }
-
-            text += `\nEscolha o seu item no link da nossa ceia! 🎅✨`;
-
-            const encoded = encodeURIComponent(text);
-            window.open(`https://wa.me/?text=${encoded}`, '_blank');
-        };
-
-        // Renderização Geral
+        // =========================================================================
+        // 6. RENDERIZAÇÃO DA INTERFACE
+        // =========================================================================
         function renderAll() {
-            updateActiveUserBar();
-            updateHeaderStats();
-            renderMenu();
-            renderSidebar();
+            renderHeaderAndGuests();
+            renderDishes();
+            renderSidebarSummary();
             lucide.createIcons();
         }
 
-        function updateActiveUserBar() {
-            const name = getTypedGuestName();
-            const bar = document.getElementById('active-user-bar');
-            const display = document.getElementById('active-user-display');
+        function renderHeaderAndGuests() {
+            const totalGuests = getTotalGuestsCount();
+            const remaining = Math.max(0, MAX_GUESTS - totalGuests);
+            const pctGuests = Math.min(100, Math.round((totalGuests / MAX_GUESTS) * 100));
 
-            if (name) {
-                bar.classList.remove('hidden');
-                display.textContent = name;
+            // Header Cards
+            document.getElementById("header-guests-count").textContent = totalGuests;
+            document.getElementById("header-guests-bar").style.width = pctGuests + "%";
+            document.getElementById("header-remaining-badge").textContent =
+                remaining === 0 ? "15/15 Lotado" : `${remaining} ${remaining === 1 ? "vaga restante" : "vagas restantes"}`;
+
+            const reservedCount = appState.dishes.filter(d => d.reservedBy).length;
+            const totalDishes = appState.dishes.length;
+            const pctItems = totalDishes > 0 ? Math.round((reservedCount / totalDishes) * 100) : 0;
+
+            document.getElementById("header-items-count").textContent = reservedCount;
+            document.getElementById("header-items-total").textContent = `de ${totalDishes} opções escolhidas`;
+            document.getElementById("header-items-pct").textContent = `${pctItems}% garantido`;
+            document.getElementById("header-items-bar").style.width = pctItems + "%";
+
+            // Seção de Participantes
+            document.getElementById("guests-progress-text").textContent = `${totalGuests} de ${MAX_GUESTS} vagas preenchidas`;
+            document.getElementById("guests-remaining-text").textContent =
+                remaining === 0 ? "Todas as 15 vagas preenchidas!" : `Restam ${remaining} ${remaining === 1 ? "vaga disponível" : "vagas disponíveis"}`;
+            document.getElementById("guests-section-bar").style.width = pctGuests + "%";
+
+            // Atualizar botão "Todos (N)"
+            const allCatBtn = document.querySelector('.cat-btn[data-cat="all"]');
+            if (allCatBtn) allCatBtn.textContent = `Todos (${totalDishes})`;
+
+            // Badges dos Familiares Confirmados
+            const badgesContainer = document.getElementById("guests-badges-container");
+            if (appState.guests.length === 0) {
+                badgesContainer.innerHTML = `<span class="text-xs text-stone-400 italic">Nenhum familiar confirmado ainda. Seja o primeiro!</span>`;
             } else {
-                bar.classList.add('hidden');
+                badgesContainer.innerHTML = appState.guests.map(g => `
+                    <div class="inline-flex items-center gap-2 bg-christmas-cream border border-christmas-gold/50 px-3 py-1.5 rounded-full text-xs shadow-xs">
+                        <span class="w-5 h-5 rounded-full bg-christmas-green text-white font-bold flex items-center justify-center text-[10px] uppercase">
+                            ${escapeHTML(g.name.charAt(0))}
+                        </span>
+                        <span class="font-bold text-stone-800">${escapeHTML(g.name)}</span>
+                        <span class="bg-christmas-goldLight text-christmas-green font-semibold px-2 py-0.5 rounded-full text-[11px]">
+                            ${g.qty} ${g.qty > 1 ? "pessoas" : "pessoa"}
+                        </span>
+                        <button onclick="editGuestBadge('${g.id}')" class="text-stone-400 hover:text-christmas-green transition cursor-pointer" title="Editar quantidade">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="removeGuestBadge('${g.id}')" class="text-stone-400 hover:text-christmas-red transition cursor-pointer" title="Remover convidado">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `).join("");
             }
         }
 
-        function updateHeaderStats() {
-            const totalSeats = getTotalConfirmedSeats();
-            const remaining = Math.max(0, MAX_PARTICIPANTS - totalSeats);
-            const pctParticipants = Math.min(100, Math.round((totalSeats / MAX_PARTICIPANTS) * 100));
+        function renderDishes() {
+            const container = document.getElementById("dishes-container");
 
-            document.getElementById('participants-count').textContent = totalSeats;
-            document.getElementById('participants-badge').textContent =
-                remaining === 0 ? `Lotado (${MAX_PARTICIPANTS}/${MAX_PARTICIPANTS})` : `${remaining} ${remaining === 1 ? 'vaga' : 'vagas'} livres`;
-            document.getElementById('participants-progress').style.width = `${pctParticipants}%`;
-
-            const chosenCount = itemsState.filter(i => i.reservedBy).length;
-            const totalItems = itemsState.length;
-            const pctItems = totalItems > 0 ? Math.round((chosenCount / totalItems) * 100) : 0;
-
-            document.getElementById('items-chosen-count').textContent = chosenCount;
-            document.getElementById('items-total-label').textContent = `de ${totalItems} itens garantidos`;
-            document.getElementById('items-badge').textContent = `${pctItems}% completo`;
-            document.getElementById('items-progress').style.width = `${pctItems}%`;
-        }
-
-        function renderMenu() {
-            const container = document.getElementById('menu-container');
-            const typedName = getTypedGuestName().toLowerCase();
-
-            // Filtragem
-            let filtered = itemsState;
-            if (currentFilter === 'available') {
-                filtered = itemsState.filter(i => !i.reservedBy);
-            } else if (currentFilter === 'reserved') {
-                filtered = itemsState.filter(i => i.reservedBy);
-            } else if (currentFilter !== 'all') {
-                filtered = itemsState.filter(i => i.category === currentFilter);
+            let filtered = appState.dishes;
+            if (activeCategory !== "all") {
+                filtered = filtered.filter(d => d.category === activeCategory);
+            }
+            if (activeStatus === "available") {
+                filtered = filtered.filter(d => !d.reservedBy);
+            } else if (activeStatus === "reserved") {
+                filtered = filtered.filter(d => Boolean(d.reservedBy));
             }
 
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="bg-white rounded-3xl p-10 text-center border border-stone-200">
-                        <span class="text-4xl block mb-3">🎄</span>
-                        <h3 class="font-serif text-lg font-bold text-stone-700">Nenhum item encontrado neste filtro</h3>
-                        <p class="text-sm text-stone-500 mt-1">Tente selecionar outra categoria ou adicione um prato personalizado.</p>
+                        <span class="text-4xl block mb-2">🎄</span>
+                        <h3 class="font-serif text-lg font-bold text-stone-700">Nenhum item encontrado com este filtro</h3>
+                        <p class="text-sm text-stone-500 mt-1">Altere o filtro acima ou clique em "+ Sugerir / Adicionar Outro Prato".</p>
                     </div>
                 `;
                 return;
             }
 
-            // Agrupar por categoria para exibição organizada
-            const categoriesOrder = ['Pratos Principais', 'Acompanhamentos', 'Sobremesas', 'Bebidas & Entradas'];
-            const categoryTitles = {
-                'Pratos Principais': 'Pratos Principais & Assados',
-                'Acompanhamentos': 'Acompanhamentos Clássicos',
-                'Sobremesas': 'Sobremesas Natalinas',
-                'Bebidas & Entradas': 'Bebidas & Entradas'
-            };
-
-            let html = '';
+            const categoriesOrder = ["Pratos Principais", "Acompanhamentos", "Sobremesas", "Entradas & Bebidas"];
+            let html = "";
 
             categoriesOrder.forEach(cat => {
-                const catItems = filtered.filter(i => i.category === cat);
-                if (catItems.length === 0) return;
+                const group = filtered.filter(d => d.category === cat);
+                if (group.length === 0) return;
 
                 html += `
                     <div class="space-y-3">
-                        <div class="flex items-center gap-2 border-b border-stone-200 pb-2">
-                            <h3 class="font-serif text-lg sm:text-xl font-bold text-christmas-green">
-                                ${categoryTitles[cat] || cat}
-                            </h3>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-christmas-creamDark text-stone-600">
-                                ${catItems.length}
+                        <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-christmas-green">${cat}</h3>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-christmas-creamDark text-stone-600">
+                                ${group.length} ${group.length === 1 ? "opção" : "opções"}
                             </span>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            ${catItems.map(item => buildItemCardHTML(item, typedName)).join('')}
+                            ${group.map(dish => renderDishCard(dish)).join("")}
                         </div>
                     </div>
                 `;
@@ -1683,81 +1250,77 @@ function doPost(e) {
             container.innerHTML = html;
         }
 
-        function buildItemCardHTML(item, typedName) {
-            const isReserved = Boolean(item.reservedBy);
-            const isMine = isReserved && (
-                (typedName && item.reservedBy.toLowerCase() === typedName) ||
-                (currentUser && item.reservedByUid === currentUser.uid)
-            );
+        function renderDishCard(dish) {
+            const isReserved = Boolean(dish.reservedBy);
 
             if (isReserved) {
                 return `
-                    <div class="group relative bg-gradient-to-br from-emerald-50/90 to-christmas-cream rounded-2xl p-5 border-2 ${isMine ? 'border-christmas-gold shadow-md' : 'border-emerald-200'} transition-all flex flex-col justify-between">
+                    <div class="bg-gradient-to-br from-christmas-goldLight/40 to-christmas-cream rounded-2xl p-5 border-2 border-christmas-gold shadow-sm flex flex-col justify-between transition">
                         <div>
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex items-center gap-3">
-                                    <span class="text-2xl sm:text-3xl bg-white w-11 h-11 rounded-xl flex items-center justify-center shadow-sm border border-emerald-100 shrink-0">
-                                        ${item.emoji || '🎁'}
+                            <div class="flex items-start gap-3">
+                                <span class="text-2xl sm:text-3xl bg-white w-11 h-11 rounded-xl flex items-center justify-center border border-christmas-gold/40 shrink-0 shadow-xs">
+                                    ${dish.emoji || "🎁"}
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
+                                        ${escapeHTML(dish.category)}
                                     </span>
-                                    <div>
-                                        <h4 class="font-bold text-stone-800 text-sm sm:text-base leading-snug">
-                                            ${escapeHTML(item.name)}
-                                        </h4>
-                                        <span class="inline-flex items-center gap-1 mt-1 text-xs font-semibold text-emerald-800 bg-emerald-100/90 px-2.5 py-0.5 rounded-full">
-                                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                            Reservado por ${escapeHTML(item.reservedBy)}
-                                        </span>
-                                    </div>
+                                    <h4 class="font-bold text-stone-800 text-sm sm:text-base leading-snug">
+                                        ${escapeHTML(dish.name)}
+                                    </h4>
+                                    <span class="inline-flex items-center gap-1 mt-1.5 text-xs font-bold text-christmas-red bg-red-100/90 border border-red-200 px-2.5 py-0.5 rounded-full">
+                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                        Reservado por ${escapeHTML(dish.reservedBy)}
+                                    </span>
                                 </div>
                             </div>
                             <p class="mt-3 text-xs text-stone-600 leading-relaxed">
-                                ${escapeHTML(item.desc || '')}
+                                ${escapeHTML(dish.desc)}
                             </p>
                         </div>
 
-                        <div class="mt-4 pt-3 border-t border-emerald-200/60 flex items-center justify-between">
-                            <span class="text-[11px] font-medium text-emerald-700">
-                                ${isMine ? '✨ Escolhido por você' : 'Item garantido na ceia'}
+                        <div class="mt-4 pt-3 border-t border-christmas-gold/30 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-christmas-green">
+                                Vai levar: <strong>${escapeHTML(dish.reservedBy)}</strong>
                             </span>
-                            ${isMine ? `
-                                <button onclick="toggleItemReservation('${item.id}')"
-                                    class="text-xs font-semibold text-christmas-red hover:underline flex items-center gap-1 cursor-pointer">
-                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                                    Desmarcar
-                                </button>
-                            ` : ''}
+                            <button onclick="unreserveDish('${dish.id}')"
+                                class="text-xs font-semibold text-stone-500 hover:text-christmas-red underline flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                Desmarcar
+                            </button>
                         </div>
                     </div>
                 `;
             }
 
-            // Card Disponível
             return `
-                <div class="group bg-white hover:bg-christmas-cream/60 rounded-2xl p-5 border border-stone-200 hover:border-christmas-gold shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                <div class="group bg-white hover:bg-christmas-cream/70 rounded-2xl p-5 border border-stone-200 hover:border-christmas-gold shadow-sm hover:shadow-md flex flex-col justify-between transition">
                     <div>
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <span class="text-2xl sm:text-3xl bg-christmas-cream w-11 h-11 rounded-xl flex items-center justify-center border border-stone-200/70 group-hover:scale-105 transition shrink-0">
-                                    ${item.emoji || '🍽️'}
+                        <div class="flex items-start gap-3">
+                            <span class="text-2xl sm:text-3xl bg-christmas-cream w-11 h-11 rounded-xl flex items-center justify-center border border-stone-200/80 group-hover:scale-105 transition shrink-0">
+                                ${dish.emoji || "🍽️"}
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
+                                    ${escapeHTML(dish.category)}
                                 </span>
-                                <div>
-                                    <h4 class="font-bold text-stone-800 text-sm sm:text-base leading-snug group-hover:text-christmas-red transition">
-                                        ${escapeHTML(item.name)}
-                                    </h4>
-                                    <span class="inline-block mt-1 text-[11px] font-semibold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full">
-                                        Disponível
-                                    </span>
-                                </div>
+                                <h4 class="font-bold text-stone-800 text-sm sm:text-base leading-snug group-hover:text-christmas-red transition">
+                                    ${escapeHTML(dish.name)}
+                                </h4>
+                                <span class="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                    Disponível
+                                </span>
                             </div>
                         </div>
                         <p class="mt-3 text-xs text-stone-500 leading-relaxed">
-                            ${escapeHTML(item.desc || '')}
+                            ${escapeHTML(dish.desc)}
                         </p>
                     </div>
 
                     <div class="mt-4 pt-3 border-t border-stone-100">
-                        <button onclick="toggleItemReservation('${item.id}')"
-                            class="w-full py-2 px-4 bg-christmas-red hover:bg-christmas-redDark text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                        <button onclick="reserveDish('${dish.id}')"
+                            class="w-full py-2.5 px-4 bg-christmas-red hover:bg-christmas-redDark text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
                             <i data-lucide="hand-heart" class="w-4 h-4"></i>
                             <span>Vou levar este!</span>
                         </button>
@@ -1766,163 +1329,115 @@ function doPost(e) {
             `;
         }
 
-        function renderSidebar() {
-            // 1. Lista de Participantes
-            const pList = document.getElementById('participants-list');
-            const totalSeats = getTotalConfirmedSeats();
-            const remaining = Math.max(0, MAX_PARTICIPANTS - totalSeats);
+        function renderSidebarSummary() {
+            const listEl = document.getElementById("sidebar-reserved-list");
+            const countEl = document.getElementById("sidebar-reserved-count");
+            const reserved = appState.dishes.filter(d => d.reservedBy);
 
-            document.getElementById('sidebar-seats-tag').textContent = `${totalSeats}/${MAX_PARTICIPANTS}`;
-            document.getElementById('remaining-seats-count').textContent = `${remaining} ${remaining === 1 ? 'lugar' : 'lugares'}`;
+            countEl.textContent = `${reserved.length} ${reserved.length === 1 ? "item" : "itens"}`;
 
-            if (participantsState.length === 0) {
-                pList.innerHTML = `
-                    <p class="text-xs sm:text-sm text-stone-400 italic text-center py-3">
-                        Ninguém confirmou presença ainda. Digite seu nome acima!
-                    </p>
-                `;
-            } else {
-                pList.innerHTML = participantsState.map(p => `
-                    <div class="flex items-center justify-between bg-christmas-cream px-3.5 py-2.5 rounded-xl border border-stone-200/70">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-full bg-christmas-green text-white text-xs font-bold flex items-center justify-center uppercase">
-                                ${escapeHTML(p.name.charAt(0))}
-                            </div>
-                            <div>
-                                <p class="text-xs sm:text-sm font-bold text-stone-800 leading-none">${escapeHTML(p.name)}</p>
-                                <span class="text-[11px] text-stone-500">${p.seats} ${p.seats > 1 ? 'pessoas' : 'pessoa'}</span>
-                            </div>
-                        </div>
-                        <button onclick="removeParticipant('${p.id}', '${escapeHTML(p.name)}')" class="text-stone-400 hover:text-christmas-red p-1 rounded cursor-pointer" title="Remover participante">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                `).join('');
-            }
-
-            // 2. Resumo de Itens Escolhidos
-            const chosenList = document.getElementById('chosen-summary-list');
-            const chosenItems = itemsState.filter(i => i.reservedBy);
-            document.getElementById('sidebar-items-tag').textContent = `${chosenItems.length} ${chosenItems.length === 1 ? 'item' : 'itens'}`;
-
-            if (chosenItems.length === 0) {
-                chosenList.innerHTML = `
-                    <p class="text-xs sm:text-sm text-stone-400 italic text-center py-3">
+            if (reserved.length === 0) {
+                listEl.innerHTML = `
+                    <p class="text-xs sm:text-sm text-stone-400 italic text-center py-4">
                         Nenhum prato reservado ainda. Escolha um item ao lado!
                     </p>
                 `;
-            } else {
-                chosenList.innerHTML = chosenItems.map(item => `
-                    <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-stone-100 last:border-0 last:pb-0">
-                        <div class="flex items-start gap-2">
-                            <span class="text-base mt-0.5">${item.emoji || '🎁'}</span>
-                            <div>
-                                <p class="text-xs font-bold text-stone-800 leading-snug">${escapeHTML(item.name)}</p>
-                                <p class="text-[11px] font-medium text-christmas-green">Quem leva: ${escapeHTML(item.reservedBy)}</p>
-                            </div>
+                return;
+            }
+
+            listEl.innerHTML = reserved.map(d => `
+                <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-stone-100 last:border-0 last:pb-0">
+                    <div class="flex items-start gap-2">
+                        <span class="text-base mt-0.5">${d.emoji || "🎁"}</span>
+                        <div>
+                            <p class="text-xs font-bold text-stone-800 leading-snug">${escapeHTML(d.name)}</p>
+                            <p class="text-[11px] font-semibold text-christmas-green">Quem leva: ${escapeHTML(d.reservedBy)}</p>
                         </div>
                     </div>
-                `).join('');
-            }
+                </div>
+            `).join("");
         }
 
-        // Configurar Filtros
-        function setupFilterListeners() {
-            const buttons = document.querySelectorAll('.filter-btn');
-            buttons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    buttons.forEach(b => {
-                        b.classList.remove('bg-christmas-red', 'text-white', 'shadow-sm');
-                        b.classList.add('bg-white', 'text-stone-700', 'border', 'border-stone-200');
+        // =========================================================================
+        // 7. EVENTOS DE FILTRO, TOAST E ESCAPE HTML
+        // =========================================================================
+        function setupFilters() {
+            document.querySelectorAll(".cat-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".cat-btn").forEach(b => {
+                        b.className = "cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold";
                     });
-                    btn.classList.remove('bg-white', 'text-stone-700', 'border', 'border-stone-200');
-                    btn.classList.add('bg-christmas-red', 'text-white', 'shadow-sm');
+                    btn.className = "cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-christmas-red text-white shadow-sm";
+                    activeCategory = btn.getAttribute("data-cat");
+                    renderDishes();
+                    lucide.createIcons();
+                });
+            });
 
-                    currentFilter = btn.getAttribute('data-filter');
-                    renderMenu();
+            document.querySelectorAll(".status-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".status-btn").forEach(b => {
+                        b.className = "status-btn px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-stone-600 border border-stone-200 hover:border-christmas-green";
+                    });
+                    btn.className = "status-btn px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-christmas-green text-white";
+                    activeStatus = btn.getAttribute("data-status");
+                    renderDishes();
                     lucide.createIcons();
                 });
             });
         }
 
-        // Auxiliares de UI & Modais
-        function focusNameInputWithWarning() {
-            const input = document.getElementById('guest-name');
-            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            input.focus();
-            input.classList.add('ring-2', 'ring-christmas-red', 'border-christmas-red');
-            setTimeout(() => {
-                input.classList.remove('ring-2', 'ring-christmas-red', 'border-christmas-red');
-            }, 2500);
-            showToast('Por favor, digite seu nome primeiro no Passo 1! ✍️', 'warning');
-        }
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
 
-        window.openCustomItemModal = function() {
-            document.getElementById('custom-item-modal').classList.remove('hidden');
-            document.getElementById('custom-item-name').focus();
-        };
-
-        window.closeCustomItemModal = function() {
-            document.getElementById('custom-item-modal').classList.add('hidden');
-        };
-
-        window.openSettingsModal = function() {
-            document.getElementById('settings-modal').classList.remove('hidden');
-            updateSheetsUI();
-        };
-
-        window.closeSettingsModal = function() {
-            document.getElementById('settings-modal').classList.add('hidden');
-        };
-
-        window.copyAppsScript = function() {
-            const codeText = document.getElementById('apps-script-code').innerText;
-            const textarea = document.createElement('textarea');
-            textarea.value = codeText;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showToast('Código do Apps Script copiado!', 'success');
-        };
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-
-            const colors = {
-                success: 'bg-christmas-green text-white border-christmas-gold',
-                warning: 'bg-amber-600 text-white border-amber-300',
-                error: 'bg-christmas-red text-white border-red-300',
-                info: 'bg-stone-800 text-white border-stone-600'
+            const styles = {
+                success: "bg-christmas-green text-white border-christmas-gold",
+                warning: "bg-amber-600 text-white border-amber-300",
+                error: "bg-christmas-red text-white border-red-300",
+                info: "bg-stone-800 text-white border-stone-600"
             };
 
-            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.textContent = message;
 
             container.appendChild(toast);
             requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
+                toast.classList.remove("translate-y-2", "opacity-0");
             });
 
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.add("opacity-0", "translate-y-2");
                 setTimeout(() => toast.remove(), 300);
             }, 3800);
         }
 
         function escapeHTML(str) {
-            if (!str) return '';
+            if (!str) return "";
             return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
         }
 
-        // Iniciar ao carregar janela
-        window.addEventListener('DOMContentLoaded', initApp);
+        // Inicialização ao carregar o DOM
+        window.addEventListener("DOMContentLoaded", async () => {
+            setupFilters();
+            loadStateLocally();
+            renderAll();
+
+            // Busca estado remoto na planilha ao abrir
+            await fetchStateFromSheet(false);
+
+            // Sincronização periódica a cada 25 segundos (quando nenhum modal estiver aberto)
+            syncIntervalId = setInterval(() => {
+                if (!isAnyModalOpen()) {
+                    fetchStateFromSheet(false);
+                }
+            }, 25000);
+        });
     </script>
 </body>
 </html>
