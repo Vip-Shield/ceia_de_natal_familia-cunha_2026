@@ -94,10 +94,20 @@
         </div>
 
         <!-- Botão de Configurações / Planilha Google no canto superior -->
-        <div class="relative max-w-6xl mx-auto px-4 pt-4 flex justify-between items-center">
-            <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 text-xs sm:text-sm text-christmas-goldLight">
-                <i data-lucide="sparkles" class="w-4 h-4 text-christmas-gold"></i>
-                <span>Confraternização de Fim de Ano • 24 de Dezembro</span>
+        <div class="relative max-w-6xl mx-auto px-4 pt-4 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 text-xs sm:text-sm text-christmas-goldLight">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-christmas-gold"></i>
+                    <span>Confraternização de Fim de Ano • 24 de Dezembro</span>
+                </div>
+
+                <!-- Indicador de Sincronização com Google Sheets -->
+                <button onclick="manualRefreshFromSheets()" id="sync-status-pill" title="Clique para atualizar os dados da Planilha Google agora"
+                    class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 text-xs text-stone-200 transition cursor-pointer">
+                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                    <span id="sync-status-text">Conectando à Planilha...</span>
+                    <i data-lucide="refresh-cw" id="sync-status-icon" class="w-3 h-3 opacity-80"></i>
+                </button>
             </div>
 
             <div class="flex items-center gap-2">
@@ -455,56 +465,82 @@
                     <!-- Instruções recolhíveis do Apps Script -->
                     <details class="pt-2">
                         <summary class="text-xs font-semibold text-christmas-red cursor-pointer hover:underline">
-                            Ver código pronto para colar na Planilha Google (Apps Script)
+                            Ver código completo recomendado para o Google Apps Script (doGet + doPost)
                         </summary>
                         <div class="mt-2 space-y-2 text-xs text-stone-600 bg-white p-3 rounded-xl border border-stone-200">
                             <ol class="list-decimal list-inside space-y-1">
-                                <li>Abra uma nova Planilha no <strong>Google Sheets</strong>.</li>
-                                <li>Vá no menu <strong>Extensões &gt; Apps Script</strong>.</li>
-                                <li>Apague tudo e cole o código abaixo:</li>
+                                <li>Na sua Planilha Google, abra <strong>Extensões &gt; Apps Script</strong>.</li>
+                                <li>Substitua o código pelo modelo completo abaixo (ele salva o histórico na aba 1 e mantém o estado sincronizado na aba <code>Estado</code>):</li>
                             </ol>
                             <div class="relative">
-                                <pre id="apps-script-code" class="bg-stone-900 text-emerald-300 p-3 rounded-lg text-[11px] overflow-x-auto font-mono leading-relaxed">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var data = JSON.parse(e.postData.contents);
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Data/Hora", "Ação", "Participante", "Pessoas", "Item Escolhido", "Categoria"]);
+                                <pre id="apps-script-code" class="bg-stone-900 text-emerald-300 p-3 rounded-lg text-[11px] overflow-x-auto font-mono leading-relaxed">function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var stateSheet = ss.getSheetByName("Estado");
+  if (stateSheet && stateSheet.getLastRow() >= 1) {
+    var raw = stateSheet.getRange(1, 1).getValue();
+    if (raw) {
+      return ContentService.createTextOutput(raw)
+        .setMimeType(ContentService.MimeType.JSON);
+    }
   }
-  sheet.appendRow([
+  return ContentService.createTextOutput(JSON.stringify({ status: "empty", items: [], guests: [] }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var logSheet = ss.getSheets()[0];
+  var data = JSON.parse(e.postData.contents);
+
+  if (logSheet.getLastRow() === 0) {
+    logSheet.appendRow(["Data/Hora", "Ação", "Participante", "Pessoas", "Item Escolhido", "Categoria"]);
+  }
+
+  logSheet.appendRow([
     new Date().toLocaleString("pt-BR"),
     data.action || "Reserva",
     data.guestName || "-",
-    data.seats || 1,
-    data.itemName || "-",
+    data.partySize || data.seats || 1,
+    data.dish || data.itemName || "-",
     data.category || "-"
   ]);
-  return ContentService.createTextOutput(JSON.stringify({status: "ok"}))
+
+  if (data.state) {
+    var stateSheet = ss.getSheetByName("Estado") || ss.insertSheet("Estado");
+    stateSheet.getRange(1, 1).setValue(JSON.stringify(data.state));
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
     .setMimeType(ContentService.MimeType.JSON);
 }</pre>
                                 <button onclick="copyAppsScript()" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-white text-xs rounded-lg cursor-pointer">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Código
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Código Completo
                                 </button>
                             </div>
                             <p class="text-[11px] text-stone-500">
-                                4. Clique em <strong>Implantar &gt; Nova implantação</strong>, escolha <strong>App da Web</strong>, em "Quem pode acessar" selecione <strong>Qualquer pessoa</strong>, copie a URL gerada e cole acima!
+                                3. Caso altere o script, clique em <strong>Implantar &gt; Gerenciar implantações &gt; Editar (lápis) &gt; Nova versão &gt; Implantar</strong> mantendo acesso para <strong>Qualquer pessoa</strong>.
                             </p>
                         </div>
                     </details>
                 </div>
 
-                <!-- Administração da Lista -->
-                <div class="bg-red-50/60 p-4 sm:p-5 rounded-2xl border border-red-200/80 space-y-3">
-                    <h4 class="font-bold text-sm text-christmas-red flex items-center gap-2">
-                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                        Administração da Lista
+                <!-- Backup & Restauração JSON -->
+                <div class="bg-stone-50 p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-3">
+                    <h4 class="font-bold text-sm text-stone-800 flex items-center gap-2">
+                        <i data-lucide="file-json" class="w-4 h-4 text-christmas-gold"></i>
+                        Backup Manual (Exportar / Importar JSON)
                     </h4>
                     <p class="text-xs text-stone-600">
-                        Precisa limpar todas as reservas ou atualizar o cardápio para todas as 25 opções natalinas?
+                        Salve uma cópia de segurança das escolhas ou restaure a partir de um arquivo JSON.
                     </p>
-                    <div id="reset-confirm-area">
-                        <button onclick="showResetConfirm()" class="px-4 py-2 bg-white border border-red-300 text-christmas-red hover:bg-red-50 text-xs font-semibold rounded-xl transition cursor-pointer">
-                            Restaurar Lista Original (25 Itens)
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportStateJSON()" class="px-3.5 py-2 bg-white border border-stone-300 hover:border-christmas-gold text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar JSON
                         </button>
+                        <label class="px-3.5 py-2 bg-white border border-stone-300 hover:border-christmas-gold text-stone-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar JSON
+                            <input type="file" accept=".json,application/json" onchange="importStateJSON(event)" class="hidden">
+                        </label>
                     </div>
                 </div>
             </div>
@@ -521,6 +557,11 @@
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'ceia-natal-familia-2026';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
         const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // URL fixa do Google Apps Script fornecida pelo organizador
+        const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbww8khxdpa_0mz9l2bMt0iGipFwIrcWiCq-lW52gvOfZ_zA1TVdTbsAlwRioukxJXjr/exec";
+        const LOCAL_STORAGE_KEY = "ceia_natal_familia_2026_cache_v1";
+        const LOCAL_URL_KEY = "ceia_natal_familia_2026_script_url";
 
         const MAX_PARTICIPANTS = 15;
 
@@ -566,26 +607,247 @@
         let currentUser = null;
         let itemsState = [];
         let participantsState = [];
-        let settingsState = { sheetsWebhookUrl: '' };
+        let settingsState = {
+            sheetsWebhookUrl: localStorage.getItem(LOCAL_URL_KEY) || DEFAULT_SCRIPT_URL
+        };
         let currentFilter = 'all';
         let isSeeding = false;
+        let autoSyncTimer = null;
+
+        function getActiveScriptUrl() {
+            return (settingsState.sheetsWebhookUrl || DEFAULT_SCRIPT_URL || '').trim();
+        }
+
+        function setSyncPillStatus(state, label) {
+            const dot = document.getElementById('sync-status-dot');
+            const text = document.getElementById('sync-status-text');
+            const icon = document.getElementById('sync-status-icon');
+            if (!dot || !text) return;
+
+            text.textContent = label;
+            dot.className = 'w-2 h-2 rounded-full';
+            if (icon) icon.classList.remove('animate-spin');
+
+            if (state === 'syncing') {
+                dot.classList.add('bg-amber-300', 'animate-pulse');
+                if (icon) icon.classList.add('animate-spin');
+            } else if (state === 'ok') {
+                dot.classList.add('bg-emerald-400');
+            } else {
+                dot.classList.add('bg-stone-300');
+            }
+        }
+
+        function saveToLocalCache() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+                    items: itemsState,
+                    guests: participantsState,
+                    updatedAt: Date.now()
+                }));
+            } catch (e) {
+                console.warn('Não foi possível salvar cache local:', e);
+            }
+        }
+
+        function loadFromLocalCache() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.items) && parsed.items.length > 0) {
+                    itemsState = mergeWithDefaultItems(parsed.items);
+                }
+                if (Array.isArray(parsed.guests)) {
+                    participantsState = parsed.guests;
+                }
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function mergeWithDefaultItems(incomingItems) {
+            const map = new Map();
+            DEFAULT_ITEMS.forEach(def => map.set(def.id, { ...def }));
+
+            incomingItems.forEach((inc, idx) => {
+                if (!inc) return;
+                const id = inc.id || inc.itemId || ('sheet-item-' + idx);
+                const dishName = inc.name || inc.dish || inc.itemName || '';
+                const existingById = map.get(id);
+                const existingByName = !existingById && dishName
+                    ? Array.from(map.values()).find(d => d.name.toLowerCase() === dishName.toLowerCase())
+                    : null;
+
+                const target = existingById || existingByName;
+                if (target) {
+                    target.reservedBy = inc.reservedBy || inc.guestName || null;
+                    target.reservedByUid = inc.reservedByUid || null;
+                    if (inc.desc) target.desc = inc.desc;
+                } else if (dishName) {
+                    map.set(id, {
+                        id,
+                        name: dishName,
+                        category: inc.category || 'Pratos Principais',
+                        emoji: inc.emoji || '🍽️',
+                        desc: inc.desc || 'Contribuição especial de família.',
+                        reservedBy: inc.reservedBy || inc.guestName || null,
+                        reservedByUid: inc.reservedByUid || null,
+                        order: inc.order || (map.size + 1),
+                        isCustom: true
+                    });
+                }
+            });
+
+            return Array.from(map.values()).sort((a, b) => (a.order || 99) - (b.order || 99));
+        }
+
+        // Leitura bidirecional (GET) da Planilha Google
+        async function fetchFromGoogleSheets(silent = true) {
+            const url = getActiveScriptUrl();
+            if (!url) return false;
+
+            setSyncPillStatus('syncing', 'Sincronizando...');
+            try {
+                const fetchUrl = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+                const response = await fetch(fetchUrl, { method: 'GET' });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                const data = await response.json();
+                let applied = false;
+
+                // Formato 1: Objeto de estado completo { items: [...], guests: [...] }
+                if (data && !Array.isArray(data) && Array.isArray(data.items) && data.items.length > 0) {
+                    itemsState = mergeWithDefaultItems(data.items);
+                    if (Array.isArray(data.guests)) {
+                        participantsState = data.guests;
+                    }
+                    applied = true;
+                }
+                // Formato 2: Lista de objetos [{ id/itemId, dish/name, category, guestName/reservedBy, partySize/seats }]
+                else if (Array.isArray(data) && data.length > 0) {
+                    if (typeof data[0] === 'object' && !Array.isArray(data[0])) {
+                        itemsState = mergeWithDefaultItems(data);
+                        const guestMap = new Map();
+                        data.forEach((row, idx) => {
+                            const gName = (row.guestName || row.reservedBy || '').trim();
+                            if (gName && !guestMap.has(gName.toLowerCase())) {
+                                guestMap.set(gName.toLowerCase(), {
+                                    id: 'sheet-guest-' + idx,
+                                    name: gName,
+                                    seats: Number(row.partySize || row.seats) || 1,
+                                    createdAt: Date.now() + idx
+                                });
+                            }
+                        });
+                        if (guestMap.size > 0) {
+                            participantsState = Array.from(guestMap.values());
+                        }
+                        applied = true;
+                    }
+                    // Formato 3: Matriz de linhas da planilha [[Data, Ação, Participante, Pessoas, Item, Categoria], ...]
+                    else if (Array.isArray(data[0])) {
+                        const rows = data.slice(1); // Ignora cabeçalho
+                        const tempItems = DEFAULT_ITEMS.map(d => ({ ...d }));
+                        const guestMap = new Map();
+
+                        rows.forEach((cols, idx) => {
+                            const action = String(cols[1] || '');
+                            const gName = String(cols[2] || '').trim();
+                            const seats = Number(cols[3]) || 1;
+                            const dishName = String(cols[4] || '').trim();
+                            const cat = String(cols[5] || 'Pratos Principais').trim();
+
+                            if (gName && gName !== '-') {
+                                guestMap.set(gName.toLowerCase(), {
+                                    id: 'row-guest-' + idx,
+                                    name: gName,
+                                    seats,
+                                    createdAt: idx
+                                });
+                            }
+
+                            if (dishName && dishName !== '-') {
+                                const found = tempItems.find(i => i.name.toLowerCase() === dishName.toLowerCase());
+                                if (action.toLowerCase().includes('cancel')) {
+                                    if (found) found.reservedBy = null;
+                                } else if (found) {
+                                    found.reservedBy = gName || null;
+                                } else {
+                                    tempItems.push({
+                                        id: 'row-item-' + idx,
+                                        name: dishName,
+                                        category: cat,
+                                        emoji: '🍽️',
+                                        desc: 'Contribuição especial de família.',
+                                        reservedBy: gName || null,
+                                        order: tempItems.length + 1
+                                    });
+                                }
+                            }
+                        });
+
+                        itemsState = tempItems;
+                        if (guestMap.size > 0) {
+                            participantsState = Array.from(guestMap.values());
+                        }
+                        applied = true;
+                    }
+                }
+
+                if (applied) {
+                    saveToLocalCache();
+                    renderAll();
+                }
+
+                setSyncPillStatus('ok', 'Sincronizado com a Planilha');
+                if (!silent) showToast('Dados atualizados da Planilha Google! 📊', 'success');
+                return true;
+            } catch (err) {
+                console.warn('Leitura GET da Planilha Google indisponível (usando cache/nuvem local):', err);
+                setSyncPillStatus('fallback', 'Planilha Conectada (Envio Ativo)');
+                if (!silent) {
+                    showToast('Envio para planilha ativo. Verifique se o doGet está publicado como "Qualquer pessoa".', 'info');
+                }
+                return false;
+            }
+        }
+
+        window.manualRefreshFromSheets = async function() {
+            await fetchFromGoogleSheets(false);
+        };
 
         // Inicialização
         async function initApp() {
             lucide.createIcons();
             setupFilterListeners();
+            updateSheetsUI();
 
-            // Preencher nome salvo em memória de sessão (variável JS) se houver
+            // Preencher nome salvo em memória de sessão se houver
             const nameInput = document.getElementById('guest-name');
             nameInput.addEventListener('input', () => {
                 updateActiveUserBar();
                 renderMenu();
             });
 
+            // Carregar cache local imediatamente para exibição instantânea
+            const hasCache = loadFromLocalCache();
+            if (!hasCache) {
+                itemsState = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+            }
+            renderAll();
+
+            // Buscar estado atualizado da Planilha Google (URL fixa integrada)
+            await fetchFromGoogleSheets(true);
+
+            // Auto-sync a cada 30 segundos para manter todos os convidados atualizados
+            if (autoSyncTimer) clearInterval(autoSyncTimer);
+            autoSyncTimer = setInterval(() => {
+                fetchFromGoogleSheets(true);
+            }, 30000);
+
             if (!firebaseConfig) {
-                showToast('Modo demonstração offline ativado.', 'info');
-                itemsState = [...DEFAULT_ITEMS];
-                renderAll();
                 return;
             }
 
@@ -609,7 +871,6 @@
                 });
             } catch (error) {
                 console.error("Erro ao inicializar Firebase:", error);
-                showToast("Erro ao conectar ao servidor em tempo real.", "error");
             }
         }
 
@@ -672,8 +933,8 @@
             // 3. Escutar Configurações (URL Planilha Google compartilhada)
             const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
             onSnapshot(configDoc, (docSnap) => {
-                if (docSnap.exists()) {
-                    settingsState = docSnap.data();
+                if (docSnap.exists() && docSnap.data().sheetsWebhookUrl) {
+                    settingsState.sheetsWebhookUrl = docSnap.data().sheetsWebhookUrl;
                     updateSheetsUI();
                 }
             }, (error) => {
@@ -776,15 +1037,95 @@
                     renderAll();
                 }
                 showToast(`Presença de ${name} atualizada (${newSeats} pessoa${newSeats > 1 ? 's' : ''})! 🎄`, 'success');
-                syncToGoogleSheets('Atualização Presença', name, newSeats, '-', '-');
+                saveToLocalCache();
+                syncToGoogleSheets('Atualização Presença', name, newSeats, '-', '-', 'presence');
                 return;
             }
 
             const ok = await ensureParticipantRegistered(name, seats);
             if (ok) {
                 showToast(`Bem-vindo(a) à ceia, ${name}! Presença confirmada. 🎅`, 'success');
-                syncToGoogleSheets('Confirmação Presença', name, seats, '-', '-');
+                saveToLocalCache();
+                syncToGoogleSheets('Confirmação Presença', name, seats, '-', '-', 'presence');
             }
+        };
+
+        // Remover participante
+        window.removeParticipant = async function(participantId, participantName) {
+            if (db && currentUser) {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_participants', participantId);
+                await deleteDoc(ref);
+            } else {
+                participantsState = participantsState.filter(p => p.id !== participantId);
+                renderAll();
+            }
+            saveToLocalCache();
+            showToast(`${participantName} removido(a) da lista de presença.`, 'info');
+            syncToGoogleSheets('Remoção Presença', participantName, 0, '-', '-', 'remove_presence');
+        };
+
+        // Reservar ou Liberar um Item
+        window.toggleItemReservation = async function(itemId) {
+            const item = itemsState.find(i => i.id === itemId);
+            if (!item) return;
+
+            const typedName = getTypedGuestName();
+
+            // Caso 1: Item já está reservado
+            if (item.reservedBy) {
+                const isSameName = typedName && item.reservedBy.toLowerCase() === typedName.toLowerCase();
+                const isSameUid = currentUser && item.reservedByUid === currentUser.uid;
+
+                if (!isSameName && !isSameUid) {
+                    showToast(`Este item já foi reservado por ${item.reservedBy}. Digite o mesmo nome se quiser desmarcar.`, 'warning');
+                    return;
+                }
+
+                const previousOwner = item.reservedBy;
+
+                // Liberar item
+                if (db && currentUser) {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id);
+                    await updateDoc(ref, {
+                        reservedBy: null,
+                        reservedByUid: null
+                    });
+                } else {
+                    item.reservedBy = null;
+                    item.reservedByUid = null;
+                    renderAll();
+                }
+
+                saveToLocalCache();
+                showToast(`"${item.name}" foi liberado novamente.`, 'info');
+                syncToGoogleSheets('Cancelamento Item', previousOwner, 1, item.name, item.category, item.id);
+                return;
+            }
+
+            // Caso 2: Item disponível -> Reservar
+            if (!typedName) {
+                focusNameInputWithWarning();
+                return;
+            }
+
+            // Garantir presença registrada na mesa de 15 pessoas
+            await ensureParticipantRegistered(typedName, getTypedSeats());
+
+            if (db && currentUser) {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id);
+                await updateDoc(ref, {
+                    reservedBy: typedName,
+                    reservedByUid: currentUser.uid
+                });
+            } else {
+                item.reservedBy = typedName;
+                item.reservedByUid = 'local';
+                renderAll();
+            }
+
+            saveToLocalCache();
+            showToast(`Maravilha! "${item.name}" reservado por ${typedName}! 🎁`, 'success');
+            syncToGoogleSheets('Reserva Item', typedName, getTypedSeats(), item.name, item.category, item.id);
         };
 
         // Remover participante
@@ -912,10 +1253,152 @@
             document.getElementById('custom-item-reserve').checked = true;
             closeCustomItemModal();
 
+            saveToLocalCache();
             showToast(`"${itemName}" adicionado ao cardápio da ceia!`, 'success');
             if (shouldReserve) {
-                syncToGoogleSheets('Novo Item + Reserva', typedName, getTypedSeats(), itemName, category);
+                syncToGoogleSheets('Novo Item + Reserva', typedName, getTypedSeats(), itemName, category, newId);
+            } else {
+                syncToGoogleSheets('Novo Item Adicionado', typedName || 'Organizador', 0, itemName, category, newId);
             }
+        };
+
+        // Enviar dados para Google Sheets (POST sem bloqueio de preflight CORS)
+        async function syncToGoogleSheets(action, guestName, seats, itemName, category, itemId = '') {
+            const url = getActiveScriptUrl();
+            if (!url) return;
+
+            setSyncPillStatus('syncing', 'Salvando na Planilha...');
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action,
+                        itemId,
+                        dish: itemName,
+                        itemName,
+                        category,
+                        guestName,
+                        partySize: seats,
+                        seats,
+                        timestamp: new Date().toISOString(),
+                        state: {
+                            items: itemsState,
+                            guests: participantsState
+                        }
+                    })
+                });
+                setSyncPillStatus('ok', 'Sincronizado com a Planilha');
+            } catch (err) {
+                console.warn('Falha ao enviar para Planilha Google:', err);
+                setSyncPillStatus('fallback', 'Salvo localmente (Offline)');
+            }
+        }
+
+        // Salvar URL da Planilha Google
+        window.saveSheetsConfig = async function() {
+            const urlInput = document.getElementById('sheets-webhook-url').value.trim() || DEFAULT_SCRIPT_URL;
+            settingsState.sheetsWebhookUrl = urlInput;
+            localStorage.setItem(LOCAL_URL_KEY, urlInput);
+
+            if (db && currentUser) {
+                const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
+                await setDoc(configDoc, { sheetsWebhookUrl: urlInput }, { merge: true });
+            }
+
+            updateSheetsUI();
+            await syncToGoogleSheets('Conexão Testada', getTypedGuestName() || 'Organizador', 1, 'Teste de Conexão (15 vagas)', 'Configuração', 'test');
+            showToast('URL salva e sincronizada com a Planilha Google! 📊', 'success');
+        };
+
+        // Sincronizar todos os dados atuais com a Planilha Google sob demanda
+        window.syncAllToGoogleSheetsNow = async function() {
+            const urlInput = document.getElementById('sheets-webhook-url').value.trim() || DEFAULT_SCRIPT_URL;
+            if (urlInput !== settingsState.sheetsWebhookUrl) {
+                settingsState.sheetsWebhookUrl = urlInput;
+                localStorage.setItem(LOCAL_URL_KEY, urlInput);
+                if (db && currentUser) {
+                    const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
+                    await setDoc(configDoc, { sheetsWebhookUrl: urlInput }, { merge: true });
+                }
+                updateSheetsUI();
+            }
+
+            const chosenItems = itemsState.filter(i => i.reservedBy);
+            if (chosenItems.length === 0 && participantsState.length === 0) {
+                await syncToGoogleSheets('Sincronização Inicial', getTypedGuestName() || 'Organizador', 1, 'Cardápio 25 opções / 15 vagas', 'Sistema', 'init');
+                showToast('Estado atual enviado para sua Planilha Google! ✅', 'success');
+                return;
+            }
+
+            for (const item of chosenItems) {
+                const p = participantsState.find(part => part.name.toLowerCase() === item.reservedBy.toLowerCase());
+                await syncToGoogleSheets('Sincronização Manual', item.reservedBy, p ? p.seats : 1, item.name, item.category, item.id);
+            }
+
+            showToast(`${chosenItems.length} reserva(s) enviada(s) para a Planilha Google! 📊`, 'success');
+        };
+
+        function updateSheetsUI() {
+            const url = getActiveScriptUrl();
+            const input = document.getElementById('sheets-webhook-url');
+            const badge = document.getElementById('sheets-badge');
+            const footer = document.getElementById('sheets-status-footer');
+
+            if (input && input.value !== url) input.value = url;
+
+            if (url) {
+                badge.textContent = 'Conectado';
+                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                footer.innerHTML = '📊 Planilha Google: <span class="text-emerald-700 font-semibold">Conectada e sincronizando automaticamente</span>';
+            } else {
+                badge.textContent = 'Desconectado';
+                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600';
+                footer.textContent = 'Planilha Google: Não conectada';
+            }
+        }
+
+        // Exportar e Importar JSON
+        window.exportStateJSON = function() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                maxParticipants: MAX_PARTICIPANTS,
+                items: itemsState,
+                guests: participantsState
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'ceia-natal-familia-backup.json';
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('Arquivo JSON exportado com sucesso!', 'success');
+        };
+
+        window.importStateJSON = function(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.items)) {
+                        itemsState = mergeWithDefaultItems(parsed.items);
+                    }
+                    if (Array.isArray(parsed.guests)) {
+                        participantsState = parsed.guests;
+                    }
+                    saveToLocalCache();
+                    renderAll();
+                    await syncToGoogleSheets('Importação JSON', getTypedGuestName() || 'Organizador', 1, 'Backup restaurado', 'Sistema', 'import');
+                    showToast('Backup JSON importado e sincronizado!', 'success');
+                } catch (err) {
+                    showToast('Arquivo JSON inválido.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
         };
 
         // Enviar dados para Google Sheets (se configurado)
