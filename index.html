@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ceia de Natal em Família - Organização & Cardápio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        christmas: {
+                            red: '#8B1E24',      // Vermelho bordô sofisticado
+                            redDark: '#631217',
+                            green: '#1B4332',    // Verde pinheiro escuro
+                            greenLight: '#2D6A4F',
+                            gold: '#C59B27',     // Dourado elegante
+                            goldLight: '#F4EBD0',
+                            cream: '#FDFBF7',    // Fundo creme acolhedor
+                            creamDark: '#F3EFE6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #1F2937;
+            background-image: radial-gradient(#C59B2722 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* Animação sutil de neve/brilho no cabeçalho */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3EFE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C59B27;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8B1E24;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-christmas-gold selection:text-white">
+
+    <!-- Toast / Notificação Flutuante -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Cabeçalho Festivo -->
+    <header class="relative bg-gradient-to-br from-christmas-green via-[#153628] to-christmas-redDark text-white overflow-hidden shadow-xl border-b-4 border-christmas-gold">
+        <!-- Ornamentos decorativos SVG de fundo -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="stars" width="80" height="80" patternUnits="userSpaceOnUse">
+                        <path d="M40 10 L43 32 L65 35 L43 38 L40 60 L37 38 L15 35 L37 32 Z" fill="#F4EBD0"/>
+                        <circle cx="15" cy="15" r="2" fill="#C59B27"/>
+                        <circle cx="65" cy="65" r="2.5" fill="#C59B27"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#stars)"/>
+            </svg>
+        </div>
+
+        <!-- Botão de Configurações / Planilha Google no canto superior -->
+        <div class="relative max-w-6xl mx-auto px-4 pt-4 flex justify-between items-center">
+            <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 text-xs sm:text-sm text-christmas-goldLight">
+                <i data-lucide="sparkles" class="w-4 h-4 text-christmas-gold"></i>
+                <span>Confraternização de Fim de Ano • 24 de Dezembro</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="shareWhatsApp()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full shadow-md transition transform active:scale-95 cursor-pointer" title="Enviar resumo no WhatsApp">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Compartilhar no WhatsApp</span>
+                </button>
+                <button onclick="openSettingsModal()" class="p-2.5 bg-white/10 hover:bg-white/20 text-christmas-goldLight rounded-full border border-white/15 transition transform active:scale-95 cursor-pointer" title="Configurações e Integração Planilha Google">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal do Header -->
+        <div class="relative max-w-6xl mx-auto px-4 pt-6 pb-10 sm:py-12 text-center">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-christmas-gold/20 border border-christmas-gold/40 mb-4 animate-float shadow-inner">
+                <span class="text-3xl">🎄</span>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-white drop-shadow-sm">
+                Ceia de Natal em Família
+            </h1>
+            <p class="mt-3 max-w-2xl mx-auto text-sm sm:text-base text-stone-200 leading-relaxed">
+                Escolha abaixo o prato ou bebida que você vai preparar e levar para a nossa noite especial. Tudo é atualizado automaticamente para ninguém repetir!
+            </p>
+
+            <!-- Painel de Métricas (Participantes e Itens) -->
+            <div class="mt-8 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                <!-- Card Participantes (Meta: 15 pessoas) -->
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/15 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-christmas-goldLight flex items-center gap-1.5">
+                            <i data-lucide="users" class="w-4 h-4 text-christmas-gold"></i>
+                            Participantes Confirmados
+                        </span>
+                        <span id="participants-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-christmas-gold text-christmas-green">
+                            0 / 15 vagas
+                        </span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="participants-count" class="text-3xl font-bold text-white">0</span>
+                        <span class="text-sm text-stone-300">de 15 pessoas confirmadas</span>
+                    </div>
+                    <div class="w-full bg-black/30 rounded-full h-2.5 mt-3 overflow-hidden">
+                        <div id="participants-progress" class="bg-gradient-to-r from-christmas-gold to-amber-300 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Card Itens do Cardápio -->
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/15 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-christmas-goldLight flex items-center gap-1.5">
+                            <i data-lucide="utensils" class="w-4 h-4 text-christmas-gold"></i>
+                            Cardápio da Ceia
+                        </span>
+                        <span id="items-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-white">
+                            0 escolhidos
+                        </span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="items-chosen-count" class="text-3xl font-bold text-white">0</span>
+                        <span id="items-total-label" class="text-sm text-stone-300">de 25 itens garantidos</span>
+                    </div>
+                    <div class="w-full bg-black/30 rounded-full h-2.5 mt-3 overflow-hidden">
+                        <div id="items-progress" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
+
+        <!-- Seção 1: Identificação do Participante & Confirmação de Presença -->
+        <section class="bg-white rounded-3xl shadow-md border border-stone-200/80 p-5 sm:p-7 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1.5 h-full bg-christmas-red"></div>
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                <div class="flex-1 space-y-1">
+                    <div class="flex items-center gap-2 text-christmas-red font-semibold text-xs uppercase tracking-wider">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                        <span>Passo 1 • Sua Identificação</span>
+                    </div>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-800">
+                        Quem vai participar da ceia?
+                    </h2>
+                    <p class="text-sm text-stone-500">
+                        Digite seu nome abaixo para reservar os pratos e confirmar sua presença no limite de 15 pessoas.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 w-full lg:w-auto">
+                    <div class="flex-1 sm:w-64">
+                        <label for="guest-name" class="block text-xs font-semibold text-stone-700 mb-1">Seu Nome (ou Apelido)</label>
+                        <div class="relative">
+                            <input type="text" id="guest-name" placeholder="Ex: Tia Maria, João..."
+                                class="w-full pl-10 pr-4 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-christmas-gold focus:border-christmas-gold transition">
+                            <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
+                        </div>
+                    </div>
+
+                    <div class="sm:w-44">
+                        <label for="guest-seats" class="block text-xs font-semibold text-stone-700 mb-1">Quantas pessoas?</label>
+                        <select id="guest-seats" class="w-full px-3 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-christmas-gold focus:border-christmas-gold transition">
+                            <option value="1">1 pessoa (Só eu)</option>
+                            <option value="2">2 pessoas (Casal/Dupla)</option>
+                            <option value="3">3 pessoas (Família)</option>
+                            <option value="4">4 pessoas</option>
+                        </select>
+                    </div>
+
+                    <button onclick="confirmPresenceOnly()" id="btn-confirm-presence"
+                        class="px-5 py-2.5 bg-christmas-green hover:bg-christmas-greenLight text-white font-semibold text-sm rounded-xl shadow-sm transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Confirmar Presença</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Status do Usuário Atual -->
+            <div id="active-user-bar" class="hidden mt-4 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <div class="flex items-center gap-2 text-christmas-green font-medium">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Selecionando como: <strong id="active-user-display" class="text-stone-900"></strong></span>
+                </div>
+                <span class="text-stone-500">Clique em <strong>"Vou levar este!"</strong> nos itens abaixo para marcar no seu nome.</span>
+            </div>
+        </section>
+
+        <!-- Layout em 2 Colunas no Desktop: Cardápio (Esquerda) + Resumo da Ceia (Direita) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Coluna Principal: Lista de Opções de Natal (8 colunas) -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- Cabeçalho de Filtros e Botão de Item Extra -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-serif text-2xl font-bold text-stone-800">Sugestões para a Ceia</h2>
+                        <p class="text-xs sm:text-sm text-stone-500">Escolha um ou mais itens ou adicione uma receita especial sua.</p>
+                    </div>
+
+                    <button onclick="openCustomItemModal()"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-christmas-gold hover:bg-amber-600 text-white font-semibold text-sm rounded-xl shadow-sm transition transform active:scale-95 cursor-pointer shrink-0">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Adicionar Outro Prato</span>
+                    </button>
+                </div>
+
+                <!-- Pílulas de Filtro -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="category-filters">
+                    <button data-filter="all" class="filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-christmas-red text-white shadow-sm">
+                        Todos os Itens
+                    </button>
+                    <button data-filter="available" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
+                        Disponíveis
+                    </button>
+                    <button data-filter="reserved" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
+                        Já Escolhidos
+                    </button>
+                    <button data-filter="Pratos Principais" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
+                        🍖 Assados & Principais
+                    </button>
+                    <button data-filter="Acompanhamentos" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
+                        🥗 Acompanhamentos
+                    </button>
+                    <button data-filter="Sobremesas" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
+                        🍮 Sobremesas
+                    </button>
+                    <button data-filter="Bebidas & Entradas" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:border-christmas-gold">
+                        🥂 Bebidas & Entradas
+                    </button>
+                </div>
+
+                <!-- Container dos Cards de Itens -->
+                <div id="menu-container" class="space-y-8">
+                    <!-- Skeleton de carregamento inicial -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="h-36 bg-white rounded-2xl border border-stone-200 animate-pulse p-5"></div>
+                        <div class="h-36 bg-white rounded-2xl border border-stone-200 animate-pulse p-5"></div>
+                        <div class="h-36 bg-white rounded-2xl border border-stone-200 animate-pulse p-5"></div>
+                        <div class="h-36 bg-white rounded-2xl border border-stone-200 animate-pulse p-5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Lateral: Resumo ao Vivo (4 colunas) -->
+            <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-6">
+
+                <!-- Card 1: Lista de Participantes (Limite 15) -->
+                <div class="bg-white rounded-3xl shadow-md border border-stone-200/80 overflow-hidden">
+                    <div class="bg-christmas-green px-5 py-4 text-white flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="users" class="w-5 h-5 text-christmas-gold"></i>
+                            <h3 class="font-serif font-bold text-lg">Convidados (Máx. 15)</h3>
+                        </div>
+                        <span id="sidebar-seats-tag" class="text-xs font-bold bg-white/15 px-2.5 py-1 rounded-full">
+                            0/15
+                        </span>
+                    </div>
+
+                    <div class="p-5">
+                        <div id="participants-list" class="space-y-2.5">
+                            <p class="text-sm text-stone-400 italic text-center py-4">
+                                Ninguém confirmou presença ainda. Seja o primeiro!
+                            </p>
+                        </div>
+
+                        <!-- Vagas restantes visual -->
+                        <div id="remaining-seats-box" class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                            <span>Vagas disponíveis na mesa:</span>
+                            <strong id="remaining-seats-count" class="text-christmas-green text-sm">15 lugares</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Resumo do que já foi escolhido -->
+                <div class="bg-white rounded-3xl shadow-md border border-stone-200/80 overflow-hidden">
+                    <div class="bg-christmas-red px-5 py-4 text-white flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="clipboard-check" class="w-5 h-5 text-christmas-gold"></i>
+                            <h3 class="font-serif font-bold text-lg">Cardápio Confirmado</h3>
+                        </div>
+                        <span id="sidebar-items-tag" class="text-xs font-bold bg-white/15 px-2.5 py-1 rounded-full">
+                            0 itens
+                        </span>
+                    </div>
+
+                    <div class="p-5">
+                        <div id="chosen-summary-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                            <p class="text-sm text-stone-400 italic text-center py-4">
+                                Nenhum prato reservado ainda. Escolha um item ao lado!
+                            </p>
+                        </div>
+
+                        <button onclick="shareWhatsApp()" class="mt-5 w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Enviar Lista no WhatsApp</span>
+                        </button>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="mt-16 bg-christmas-creamDark border-t border-stone-200 py-8 text-center text-stone-500 text-xs sm:text-sm">
+        <div class="max-w-6xl mx-auto px-4 space-y-2">
+            <p class="font-serif text-base text-christmas-green font-semibold">✨ Feliz Natal e Próspero Ano Novo! ✨</p>
+            <p>Sincronização em tempo real ativada • Compartilhe o link com os 15 convidados da família.</p>
+            <p id="sheets-status-footer" class="text-xs text-stone-400 pt-1">Planilha Google: Não conectada (usando nuvem em tempo real)</p>
+        </div>
+    </footer>
+
+    <!-- Modal 1: Adicionar Item Personalizado -->
+    <div id="custom-item-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 transform transition-all">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+                <h3 class="font-serif text-xl font-bold text-stone-800 flex items-center gap-2">
+                    <span class="text-xl">🍽️</span> Adicionar Outro Prato
+                </h3>
+                <button onclick="closeCustomItemModal()" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="custom-item-form" onsubmit="handleAddCustomItem(event)" class="mt-4 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Nome do Prato ou Bebida *</label>
+                    <input type="text" id="custom-item-name" required placeholder="Ex: Lasanha à Bolonhesa, Vinho Tinto..."
+                        class="w-full px-3.5 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-christmas-gold">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Categoria *</label>
+                    <select id="custom-item-category" class="w-full px-3.5 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-christmas-gold">
+                        <option value="Pratos Principais">Pratos Principais & Assados</option>
+                        <option value="Acompanhamentos">Acompanhamentos</option>
+                        <option value="Sobremesas">Sobremesas</option>
+                        <option value="Bebidas & Entradas">Bebidas & Entradas</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Descrição curta / Porção (opcional)</label>
+                    <input type="text" id="custom-item-desc" placeholder="Ex: Travessa grande para 15 pessoas"
+                        class="w-full px-3.5 py-2.5 bg-christmas-cream border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-christmas-gold">
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="checkbox" id="custom-item-reserve" checked class="w-4 h-4 accent-christmas-green rounded">
+                    <label for="custom-item-reserve" class="text-xs sm:text-sm text-stone-700 font-medium">
+                        Já marcar este item como reservado por mim
+                    </label>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeCustomItemModal()" class="px-4 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100 rounded-xl cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-christmas-green hover:bg-christmas-greenLight text-white text-sm font-semibold rounded-xl shadow-sm cursor-pointer">
+                        Adicionar à Lista
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Configurações, Planilha Google (Google Sheets) & Administração -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-stone-200 my-8">
+            <div class="flex items-center justify-between pb-4 border-b border-stone-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-christmas-goldLight text-christmas-gold flex items-center justify-center">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-stone-800">Configurações & Planilha Google</h3>
+                        <p class="text-xs text-stone-500">Conecte com Google Sheets ou gerencie os dados da ceia</p>
+                    </div>
+                </div>
+                <button onclick="closeSettingsModal()" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="mt-5 space-y-6 max-h-[70vh] overflow-y-auto pr-1">
+                <!-- Integração Google Sheets -->
+                <div class="bg-christmas-cream p-4 sm:p-5 rounded-2xl border border-stone-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-sm text-christmas-green flex items-center gap-2">
+                            <i data-lucide="table" class="w-4 h-4"></i>
+                            Sincronização com Planilha Google (Opcional)
+                        </h4>
+                        <span id="sheets-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600">Desconectado</span>
+                    </div>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Além do salvamento automático em tempo real desta página, você pode enviar cada escolha diretamente para uma <strong>Planilha Google</strong> no seu Google Drive.
+                    </p>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">URL do Web App (Google Apps Script)</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="url" id="sheets-webhook-url" placeholder="https://script.google.com/macros/s/.../exec"
+                                class="flex-1 px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-christmas-gold">
+                            <button onclick="saveSheetsConfig()" class="px-4 py-2 bg-christmas-green hover:bg-christmas-greenLight text-white text-xs font-semibold rounded-xl cursor-pointer shrink-0">
+                                Salvar URL
+                            </button>
+                            <button onclick="syncAllToGoogleSheetsNow()" id="btn-sync-sheets-now" class="px-3.5 py-2 bg-christmas-gold hover:bg-amber-600 text-white text-xs font-semibold rounded-xl cursor-pointer shrink-0 flex items-center justify-center gap-1.5" title="Testar conexão e enviar dados atuais para a planilha">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>Sincronizar Agora</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Instruções recolhíveis do Apps Script -->
+                    <details class="pt-2">
+                        <summary class="text-xs font-semibold text-christmas-red cursor-pointer hover:underline">
+                            Ver código pronto para colar na Planilha Google (Apps Script)
+                        </summary>
+                        <div class="mt-2 space-y-2 text-xs text-stone-600 bg-white p-3 rounded-xl border border-stone-200">
+                            <ol class="list-decimal list-inside space-y-1">
+                                <li>Abra uma nova Planilha no <strong>Google Sheets</strong>.</li>
+                                <li>Vá no menu <strong>Extensões &gt; Apps Script</strong>.</li>
+                                <li>Apague tudo e cole o código abaixo:</li>
+                            </ol>
+                            <div class="relative">
+                                <pre id="apps-script-code" class="bg-stone-900 text-emerald-300 p-3 rounded-lg text-[11px] overflow-x-auto font-mono leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Data/Hora", "Ação", "Participante", "Pessoas", "Item Escolhido", "Categoria"]);
+  }
+  sheet.appendRow([
+    new Date().toLocaleString("pt-BR"),
+    data.action || "Reserva",
+    data.guestName || "-",
+    data.seats || 1,
+    data.itemName || "-",
+    data.category || "-"
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                                <button onclick="copyAppsScript()" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-white text-xs rounded-lg cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Código
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-stone-500">
+                                4. Clique em <strong>Implantar &gt; Nova implantação</strong>, escolha <strong>App da Web</strong>, em "Quem pode acessar" selecione <strong>Qualquer pessoa</strong>, copie a URL gerada e cole acima!
+                            </p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Administração da Lista -->
+                <div class="bg-red-50/60 p-4 sm:p-5 rounded-2xl border border-red-200/80 space-y-3">
+                    <h4 class="font-bold text-sm text-christmas-red flex items-center gap-2">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                        Administração da Lista
+                    </h4>
+                    <p class="text-xs text-stone-600">
+                        Precisa limpar todas as reservas ou atualizar o cardápio para todas as 25 opções natalinas?
+                    </p>
+                    <div id="reset-confirm-area">
+                        <button onclick="showResetConfirm()" class="px-4 py-2 bg-white border border-red-300 text-christmas-red hover:bg-red-50 text-xs font-semibold rounded-xl transition cursor-pointer">
+                            Restaurar Lista Original (25 Itens)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Lógica da Aplicação -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuração do Ambiente
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ceia-natal-familia-2026';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        const MAX_PARTICIPANTS = 15;
+
+        // Lista Padrão de 25 Sugestões Clássicas de Natal (para comportar até 15 participantes)
+        const DEFAULT_ITEMS = [
+            // Pratos Principais & Assados (6 opções)
+            { id: 'item-01', name: 'Peru Assado Tradicional', category: 'Pratos Principais', emoji: '🦃', desc: 'Assado dourado tradicional, estrela principal da mesa.', reservedBy: null, reservedByUid: null, order: 1 },
+            { id: 'item-02', name: 'Tender Bolinha com Mel e Cravo', category: 'Pratos Principais', emoji: '🍖', desc: 'Fatiado e caramelizado com molho agridoce ou abacaxi.', reservedBy: null, reservedByUid: null, order: 2 },
+            { id: 'item-03', name: 'Pernil Suíno Assado', category: 'Pratos Principais', emoji: '🥩', desc: 'Bem temperado e suculento para fatiar na hora.', reservedBy: null, reservedByUid: null, order: 3 },
+            { id: 'item-04', name: 'Bacalhoada de Natal / Gomes de Sá', category: 'Pratos Principais', emoji: '🐟', desc: 'Travessa gratinada com lascas de bacalhau, batatas, azeite e azeitonas.', reservedBy: null, reservedByUid: null, order: 4 },
+            { id: 'item-17', name: 'Chester Assado Dourado', category: 'Pratos Principais', emoji: '🍗', desc: 'Assado suculento acompanhado de farofa ou frutas caramelizadas.', reservedBy: null, reservedByUid: null, order: 5 },
+            { id: 'item-18', name: 'Lombo Recheado com Ameixa e Bacon', category: 'Pratos Principais', emoji: '🥓', desc: 'Fatiado ao molho madeira ou agridoce especial de fim de ano.', reservedBy: null, reservedByUid: null, order: 6 },
+
+            // Acompanhamentos (6 opções)
+            { id: 'item-05', name: 'Farofa Natalina Especial', category: 'Acompanhamentos', emoji: '🥘', desc: 'Crocante com bacon, castanhas, uvas-passas e manteiga.', reservedBy: null, reservedByUid: null, order: 7 },
+            { id: 'item-06', name: 'Salpicão de Frango Defumado', category: 'Acompanhamentos', emoji: '🥗', desc: 'Clássico cremoso finalizado com batata palha crocante.', reservedBy: null, reservedByUid: null, order: 8 },
+            { id: 'item-07', name: 'Arroz à Grega Colorido', category: 'Acompanhamentos', emoji: '🍚', desc: 'Soltinho e festivo com legumes picadinhos e passas.', reservedBy: null, reservedByUid: null, order: 9 },
+            { id: 'item-08', name: 'Maionese de Batata Tradicional', category: 'Acompanhamentos', emoji: '🥔', desc: 'Receita clássica de família bem geladinha.', reservedBy: null, reservedByUid: null, order: 10 },
+            { id: 'item-19', name: 'Arroz com Amêndoas e Passas', category: 'Acompanhamentos', emoji: '🌾', desc: 'Arroz branco perfumado finalizado com amêndoas laminadas tostadas.', reservedBy: null, reservedByUid: null, order: 11 },
+            { id: 'item-20', name: 'Salada Tropical de Natal', category: 'Acompanhamentos', emoji: '🥭', desc: 'Mix de folhas verdes com manga, morango, nozes e molho especial.', reservedBy: null, reservedByUid: null, order: 12 },
+
+            // Sobremesas (7 opções)
+            { id: 'item-09', name: 'Rabanada Tradicional', category: 'Sobremesas', emoji: '🍞', desc: 'Polvilhada com açúcar e canela (imprescindível na ceia!).', reservedBy: null, reservedByUid: null, order: 13 },
+            { id: 'item-10', name: 'Pavê de Chocolate / Sonho de Valsa', category: 'Sobremesas', emoji: '🍰', desc: 'Camadas cremosas de chocolate meio amargo e branco.', reservedBy: null, reservedByUid: null, order: 14 },
+            { id: 'item-11', name: 'Pudim de Leite Condensado', category: 'Sobremesas', emoji: '🍮', desc: 'Lisinho com calda de caramelo brilhante.', reservedBy: null, reservedByUid: null, order: 15 },
+            { id: 'item-12', name: 'Chocotone / Panetone Trufado', category: 'Sobremesas', emoji: '🎄', desc: 'Para servir após a ceia com café ou sorvete.', reservedBy: null, reservedByUid: null, order: 16 },
+            { id: 'item-21', name: 'Manjar de Coco com Calda de Ameixa', category: 'Sobremesas', emoji: '🥥', desc: 'Sobremesa leve e tradicional que agrada toda a família.', reservedBy: null, reservedByUid: null, order: 17 },
+            { id: 'item-22', name: 'Mousse de Maracujá / Limão', category: 'Sobremesas', emoji: '🍋', desc: 'Refrescante e aerado para equilibrar os pratos da ceia.', reservedBy: null, reservedByUid: null, order: 18 },
+            { id: 'item-23', name: 'Torta Holandesa / Banoffee', category: 'Sobremesas', emoji: '🥧', desc: 'Torta gelada especial para deixar a mesa de doces ainda mais bonita.', reservedBy: null, reservedByUid: null, order: 19 },
+
+            // Bebidas & Entradas (6 opções)
+            { id: 'item-13', name: 'Tábua de Frios e Castanhas', category: 'Bebidas & Entradas', emoji: '🧀', desc: 'Queijos, salame, frutas secas e nozes para beliscar antes da ceia.', reservedBy: null, reservedByUid: null, order: 20 },
+            { id: 'item-14', name: 'Refrigerantes e Sucos Naturais (2L)', category: 'Bebidas & Entradas', emoji: '🥤', desc: 'Opções variadas (normal e zero) bem geladas.', reservedBy: null, reservedByUid: null, order: 21 },
+            { id: 'item-15', name: 'Espumante / Sidra para o Brinde', category: 'Bebidas & Entradas', emoji: '🥂', desc: 'Para brindar a chegada do Natal à meia-noite.', reservedBy: null, reservedByUid: null, order: 22 },
+            { id: 'item-16', name: 'Cervejas / Água e Gelo', category: 'Bebidas & Entradas', emoji: '🧊', desc: 'Garantindo que tudo fique trincando durante a festa.', reservedBy: null, reservedByUid: null, order: 23 },
+            { id: 'item-24', name: 'Vinho Tinto / Branco Suave', category: 'Bebidas & Entradas', emoji: '🍷', desc: 'Garrafas selecionadas para harmonizar com os assados.', reservedBy: null, reservedByUid: null, order: 24 },
+            { id: 'item-25', name: 'Bolinho de Bacalhau / Petiscos de Entrada', category: 'Bebidas & Entradas', emoji: '🥟', desc: 'Salgadinhos assados ou fritos para receber os convidados.', reservedBy: null, reservedByUid: null, order: 25 }
+        ];
+
+        // Estado da Aplicação
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let itemsState = [];
+        let participantsState = [];
+        let settingsState = { sheetsWebhookUrl: '' };
+        let currentFilter = 'all';
+        let isSeeding = false;
+
+        // Inicialização
+        async function initApp() {
+            lucide.createIcons();
+            setupFilterListeners();
+
+            // Preencher nome salvo em memória de sessão (variável JS) se houver
+            const nameInput = document.getElementById('guest-name');
+            nameInput.addEventListener('input', () => {
+                updateActiveUserBar();
+                renderMenu();
+            });
+
+            if (!firebaseConfig) {
+                showToast('Modo demonstração offline ativado.', 'info');
+                itemsState = [...DEFAULT_ITEMS];
+                renderAll();
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Autenticação obrigatória antes de consultas
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        subscribeToRealtimeData();
+                    }
+                });
+            } catch (error) {
+                console.error("Erro ao inicializar Firebase:", error);
+                showToast("Erro ao conectar ao servidor em tempo real.", "error");
+            }
+        }
+
+        // Assinatura em Tempo Real (Firestore)
+        function subscribeToRealtimeData() {
+            if (!db || !currentUser) return;
+
+            // 1. Escutar Itens do Cardápio
+            const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'natal_items');
+            onSnapshot(itemsCol, async (snapshot) => {
+                if (snapshot.empty && !isSeeding) {
+                    isSeeding = true;
+                    await seedDefaultItems();
+                    isSeeding = false;
+                    return;
+                }
+
+                const loaded = [];
+                snapshot.forEach((docSnap) => {
+                    loaded.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                // Garantir que as novas opções (item-17 a item-25) também apareçam caso o banco já existisse com as 16 iniciais
+                if (!isSeeding && loaded.length > 0) {
+                    const existingIds = new Set(loaded.map(i => i.id));
+                    const missingDefaults = DEFAULT_ITEMS.filter(def => !existingIds.has(def.id));
+                    if (missingDefaults.length > 0) {
+                        isSeeding = true;
+                        for (const missing of missingDefaults) {
+                            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', missing.id);
+                            await setDoc(ref, missing);
+                        }
+                        isSeeding = false;
+                        return;
+                    }
+                }
+
+                // Ordenar em memória
+                loaded.sort((a, b) => (a.order || 99) - (b.order || 99));
+                itemsState = loaded;
+                renderAll();
+            }, (error) => {
+                console.error("Erro ao ler itens:", error);
+            });
+
+            // 2. Escutar Participantes Confirmados
+            const participantsCol = collection(db, 'artifacts', appId, 'public', 'data', 'natal_participants');
+            onSnapshot(participantsCol, (snapshot) => {
+                const loadedParticipants = [];
+                snapshot.forEach((docSnap) => {
+                    loadedParticipants.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                loadedParticipants.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                participantsState = loadedParticipants;
+                renderAll();
+            }, (error) => {
+                console.error("Erro ao ler participantes:", error);
+            });
+
+            // 3. Escutar Configurações (URL Planilha Google compartilhada)
+            const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
+            onSnapshot(configDoc, (docSnap) => {
+                if (docSnap.exists()) {
+                    settingsState = docSnap.data();
+                    updateSheetsUI();
+                }
+            }, (error) => {
+                console.error("Erro ao ler config:", error);
+            });
+        }
+
+        // Popular itens iniciais caso o banco esteja vazio
+        async function seedDefaultItems() {
+            if (!db || !currentUser) return;
+            for (const item of DEFAULT_ITEMS) {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id);
+                await setDoc(ref, item);
+            }
+        }
+
+        // Obter nome digitado limpo
+        function getTypedGuestName() {
+            return document.getElementById('guest-name').value.trim();
+        }
+
+        function getTypedSeats() {
+            return parseInt(document.getElementById('guest-seats').value, 10) || 1;
+        }
+
+        function getTotalConfirmedSeats() {
+            return participantsState.reduce((sum, p) => sum + (Number(p.seats) || 1), 0);
+        }
+
+        // Garantir que o participante esteja registrado na lista de até 10 pessoas
+        async function ensureParticipantRegistered(guestName, seatsToAdd = 1) {
+            const normalized = guestName.toLowerCase();
+            const existing = participantsState.find(p => p.name.toLowerCase() === normalized);
+
+            if (existing) {
+                return true; // Já está na lista de participantes
+            }
+
+            const currentTotal = getTotalConfirmedSeats();
+            const remaining = MAX_PARTICIPANTS - currentTotal;
+
+            if (remaining <= 0) {
+                showToast(`As ${MAX_PARTICIPANTS} vagas da ceia já foram preenchidas!`, 'warning');
+                return false;
+            }
+
+            const actualSeats = Math.min(seatsToAdd, remaining);
+            const participantId = 'guest-' + normalized.replace(/[^a-z0-9]/g, '-') + '-' + Date.now().toString().slice(-4);
+
+            const payload = {
+                name: guestName,
+                seats: actualSeats,
+                uid: currentUser ? currentUser.uid : 'local',
+                createdAt: Date.now()
+            };
+
+            if (db && currentUser) {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_participants', participantId);
+                await setDoc(ref, payload);
+            } else {
+                participantsState.push({ id: participantId, ...payload });
+                renderAll();
+            }
+
+            if (actualSeats < seatsToAdd) {
+                showToast(`Restavam apenas ${actualSeats} vaga(s), confirmamos para ${guestName}!`, 'info');
+            }
+
+            return true;
+        }
+
+        // Botão "Confirmar Presença"
+        window.confirmPresenceOnly = async function() {
+            const name = getTypedGuestName();
+            if (!name) {
+                focusNameInputWithWarning();
+                return;
+            }
+
+            const seats = getTypedSeats();
+            const normalized = name.toLowerCase();
+            const existing = participantsState.find(p => p.name.toLowerCase() === normalized);
+
+            if (existing) {
+                // Atualizar número de pessoas se mudou
+                const currentTotalWithoutMe = getTotalConfirmedSeats() - (Number(existing.seats) || 1);
+                const maxAllowedForMe = MAX_PARTICIPANTS - currentTotalWithoutMe;
+
+                if (maxAllowedForMe <= 0) {
+                    showToast(`Limite de ${MAX_PARTICIPANTS} pessoas já atingido.`, 'warning');
+                    return;
+                }
+
+                const newSeats = Math.min(seats, maxAllowedForMe);
+                if (db && currentUser) {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_participants', existing.id);
+                    await updateDoc(ref, { seats: newSeats });
+                } else {
+                    existing.seats = newSeats;
+                    renderAll();
+                }
+                showToast(`Presença de ${name} atualizada (${newSeats} pessoa${newSeats > 1 ? 's' : ''})! 🎄`, 'success');
+                syncToGoogleSheets('Atualização Presença', name, newSeats, '-', '-');
+                return;
+            }
+
+            const ok = await ensureParticipantRegistered(name, seats);
+            if (ok) {
+                showToast(`Bem-vindo(a) à ceia, ${name}! Presença confirmada. 🎅`, 'success');
+                syncToGoogleSheets('Confirmação Presença', name, seats, '-', '-');
+            }
+        };
+
+        // Remover participante
+        window.removeParticipant = async function(participantId, participantName) {
+            if (db && currentUser) {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_participants', participantId);
+                await deleteDoc(ref);
+            } else {
+                participantsState = participantsState.filter(p => p.id !== participantId);
+                renderAll();
+            }
+            showToast(`${participantName} removido(a) da lista de presença.`, 'info');
+        };
+
+        // Reservar ou Liberar um Item
+        window.toggleItemReservation = async function(itemId) {
+            const item = itemsState.find(i => i.id === itemId);
+            if (!item) return;
+
+            const typedName = getTypedGuestName();
+
+            // Caso 1: Item já está reservado
+            if (item.reservedBy) {
+                const isSameName = typedName && item.reservedBy.toLowerCase() === typedName.toLowerCase();
+                const isSameUid = currentUser && item.reservedByUid === currentUser.uid;
+
+                if (!isSameName && !isSameUid) {
+                    showToast(`Este item já foi reservado por ${item.reservedBy}. Digite o mesmo nome se quiser desmarcar.`, 'warning');
+                    return;
+                }
+
+                // Liberar item
+                if (db && currentUser) {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id);
+                    await updateDoc(ref, {
+                        reservedBy: null,
+                        reservedByUid: null
+                    });
+                } else {
+                    item.reservedBy = null;
+                    item.reservedByUid = null;
+                    renderAll();
+                }
+
+                showToast(`"${item.name}" foi liberado novamente.`, 'info');
+                syncToGoogleSheets('Cancelamento Item', item.reservedBy, 1, item.name, item.category);
+                return;
+            }
+
+            // Caso 2: Item disponível -> Reservar
+            if (!typedName) {
+                focusNameInputWithWarning();
+                return;
+            }
+
+            // Garantir presença registrada na mesa de 10 pessoas
+            await ensureParticipantRegistered(typedName, getTypedSeats());
+
+            if (db && currentUser) {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id);
+                await updateDoc(ref, {
+                    reservedBy: typedName,
+                    reservedByUid: currentUser.uid
+                });
+            } else {
+                item.reservedBy = typedName;
+                item.reservedByUid = 'local';
+                renderAll();
+            }
+
+            showToast(`Maravilha! "${item.name}" reservado por ${typedName}! 🎁`, 'success');
+            syncToGoogleSheets('Reserva Item', typedName, getTypedSeats(), item.name, item.category);
+        };
+
+        // Adicionar Item Personalizado
+        window.handleAddCustomItem = async function(e) {
+            e.preventDefault();
+            const itemName = document.getElementById('custom-item-name').value.trim();
+            const category = document.getElementById('custom-item-category').value;
+            const desc = document.getElementById('custom-item-desc').value.trim() || 'Contribuição especial de família.';
+            const shouldReserve = document.getElementById('custom-item-reserve').checked;
+            const typedName = getTypedGuestName();
+
+            if (!itemName) return;
+
+            if (shouldReserve && !typedName) {
+                closeCustomItemModal();
+                focusNameInputWithWarning();
+                return;
+            }
+
+            const emojiMap = {
+                'Pratos Principais': '🍽️',
+                'Acompanhamentos': '🥘',
+                'Sobremesas': '🍨',
+                'Bebidas & Entradas': '🍷'
+            };
+
+            const newId = 'custom-' + Date.now();
+            const newItem = {
+                id: newId,
+                name: itemName,
+                category: category,
+                emoji: emojiMap[category] || '✨',
+                desc: desc,
+                reservedBy: shouldReserve ? typedName : null,
+                reservedByUid: shouldReserve && currentUser ? currentUser.uid : null,
+                order: itemsState.length + 1,
+                isCustom: true
+            };
+
+            if (shouldReserve) {
+                await ensureParticipantRegistered(typedName, getTypedSeats());
+            }
+
+            if (db && currentUser) {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', newId);
+                await setDoc(ref, newItem);
+            } else {
+                itemsState.push(newItem);
+                renderAll();
+            }
+
+            document.getElementById('custom-item-form').reset();
+            document.getElementById('custom-item-reserve').checked = true;
+            closeCustomItemModal();
+
+            showToast(`"${itemName}" adicionado ao cardápio da ceia!`, 'success');
+            if (shouldReserve) {
+                syncToGoogleSheets('Novo Item + Reserva', typedName, getTypedSeats(), itemName, category);
+            }
+        };
+
+        // Enviar dados para Google Sheets (se configurado)
+        async function syncToGoogleSheets(action, guestName, seats, itemName, category) {
+            const url = settingsState.sheetsWebhookUrl;
+            if (!url) return;
+
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action,
+                        guestName,
+                        seats,
+                        itemName,
+                        category
+                    })
+                });
+            } catch (err) {
+                console.warn('Falha silenciosa ao enviar para Planilha Google:', err);
+            }
+        }
+
+        // Salvar URL da Planilha Google
+        window.saveSheetsConfig = async function() {
+            const urlInput = document.getElementById('sheets-webhook-url').value.trim();
+            settingsState.sheetsWebhookUrl = urlInput;
+
+            if (db && currentUser) {
+                const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
+                await setDoc(configDoc, { sheetsWebhookUrl: urlInput }, { merge: true });
+            }
+
+            updateSheetsUI();
+            if (urlInput) {
+                await syncToGoogleSheets('Conexão Testada', getTypedGuestName() || 'Organizador', 1, 'Teste de Conexão (15 vagas)', 'Configuração');
+                showToast('URL salva e teste enviado para a Planilha Google! 📊', 'success');
+            } else {
+                showToast('Conexão com planilha removida.', 'info');
+            }
+        };
+
+        // Sincronizar todos os dados atuais com a Planilha Google sob demanda
+        window.syncAllToGoogleSheetsNow = async function() {
+            const urlInput = document.getElementById('sheets-webhook-url').value.trim();
+            if (!urlInput) {
+                showToast('Cole primeiro a URL do Web App do Google Apps Script.', 'warning');
+                document.getElementById('sheets-webhook-url').focus();
+                return;
+            }
+
+            if (urlInput !== settingsState.sheetsWebhookUrl) {
+                settingsState.sheetsWebhookUrl = urlInput;
+                if (db && currentUser) {
+                    const configDoc = doc(db, 'artifacts', appId, 'public', 'data', 'natal_config', 'general');
+                    await setDoc(configDoc, { sheetsWebhookUrl: urlInput }, { merge: true });
+                }
+                updateSheetsUI();
+            }
+
+            const chosenItems = itemsState.filter(i => i.reservedBy);
+            if (chosenItems.length === 0 && participantsState.length === 0) {
+                await syncToGoogleSheets('Teste de Sincronização', getTypedGuestName() || 'Organizador', 1, 'Lista pronta (25 opções / 15 vagas)', 'Sistema');
+                showToast('Ping de teste enviado para sua Planilha Google! ✅', 'success');
+                return;
+            }
+
+            for (const item of chosenItems) {
+                const p = participantsState.find(part => part.name.toLowerCase() === item.reservedBy.toLowerCase());
+                await syncToGoogleSheets('Sincronização Manual', item.reservedBy, p ? p.seats : 1, item.name, item.category);
+            }
+
+            showToast(`${chosenItems.length} reserva(s) enviada(s) para a Planilha Google! 📊`, 'success');
+        };
+
+        function updateSheetsUI() {
+            const url = settingsState.sheetsWebhookUrl || '';
+            const input = document.getElementById('sheets-webhook-url');
+            const badge = document.getElementById('sheets-badge');
+            const footer = document.getElementById('sheets-status-footer');
+
+            if (input && input.value !== url) input.value = url;
+
+            if (url) {
+                badge.textContent = 'Conectado';
+                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                footer.innerHTML = '📊 Planilha Google: <span class="text-emerald-700 font-semibold">Conectada e sincronizando</span>';
+            } else {
+                badge.textContent = 'Desconectado';
+                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600';
+                footer.textContent = 'Planilha Google: Não conectada (usando nuvem em tempo real)';
+            }
+        }
+
+        // Resetar toda a lista (Admin)
+        window.showResetConfirm = function() {
+            const area = document.getElementById('reset-confirm-area');
+            area.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-red-700">Tem certeza? Isso apagará todas as reservas atuais:</span>
+                    <button onclick="executeFullReset()" class="px-3 py-1.5 bg-christmas-red text-white text-xs font-bold rounded-lg cursor-pointer">
+                        Sim, Resetar Tudo
+                    </button>
+                    <button onclick="cancelResetConfirm()" class="px-3 py-1.5 bg-stone-200 text-stone-700 text-xs font-semibold rounded-lg cursor-pointer">
+                        Cancelar
+                    </button>
+                </div>
+            `;
+        };
+
+        window.cancelResetConfirm = function() {
+            const area = document.getElementById('reset-confirm-area');
+            area.innerHTML = `
+                <button onclick="showResetConfirm()" class="px-4 py-2 bg-white border border-red-300 text-christmas-red hover:bg-red-50 text-xs font-semibold rounded-xl transition cursor-pointer">
+                    Restaurar Lista Original (25 Itens)
+                </button>
+            `;
+        };
+
+        window.executeFullReset = async function() {
+            if (db && currentUser) {
+                // Apagar itens atuais e participantes
+                for (const item of itemsState) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'natal_items', item.id));
+                }
+                for (const p of participantsState) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'natal_participants', p.id));
+                }
+                await seedDefaultItems();
+            } else {
+                itemsState = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+                participantsState = [];
+                renderAll();
+            }
+
+            cancelResetConfirm();
+            closeSettingsModal();
+            showToast('Lista restaurada para o padrão original!', 'success');
+        };
+
+        // Compartilhar Resumo no WhatsApp
+        window.shareWhatsApp = function() {
+            const totalSeats = getTotalConfirmedSeats();
+            const chosenItems = itemsState.filter(i => i.reservedBy);
+            const availableItems = itemsState.filter(i => !i.reservedBy);
+
+            let text = `🎄 *CEIA DE NATAL EM FAMÍLIA* 🎄\n\n`;
+            text += `👥 *Participantes:* ${totalSeats} de ${MAX_PARTICIPANTS} confirmados\n`;
+
+            if (participantsState.length > 0) {
+                participantsState.forEach(p => {
+                    text += `  • ${p.name} (${p.seats} ${p.seats > 1 ? 'pessoas' : 'pessoa'})\n`;
+                });
+            }
+
+            text += `\n✅ *O QUE JÁ ESTÁ GARANTIDO (${chosenItems.length}):*\n`;
+            if (chosenItems.length === 0) {
+                text += `  _Nenhum item escolhido ainda._\n`;
+            } else {
+                chosenItems.forEach(i => {
+                    text += `  • ${i.emoji} ${i.name} — *${i.reservedBy}*\n`;
+                });
+            }
+
+            if (availableItems.length > 0) {
+                text += `\n📝 *AINDA DISPONÍVEL PARA LEVAR:*\n`;
+                availableItems.slice(0, 8).forEach(i => {
+                    text += `  • ${i.name}\n`;
+                });
+                if (availableItems.length > 8) {
+                    text += `  _...e mais ${availableItems.length - 8} opções na página!_\n`;
+                }
+            }
+
+            text += `\nEscolha o seu item no link da nossa ceia! 🎅✨`;
+
+            const encoded = encodeURIComponent(text);
+            window.open(`https://wa.me/?text=${encoded}`, '_blank');
+        };
+
+        // Renderização Geral
+        function renderAll() {
+            updateActiveUserBar();
+            updateHeaderStats();
+            renderMenu();
+            renderSidebar();
+            lucide.createIcons();
+        }
+
+        function updateActiveUserBar() {
+            const name = getTypedGuestName();
+            const bar = document.getElementById('active-user-bar');
+            const display = document.getElementById('active-user-display');
+
+            if (name) {
+                bar.classList.remove('hidden');
+                display.textContent = name;
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        function updateHeaderStats() {
+            const totalSeats = getTotalConfirmedSeats();
+            const remaining = Math.max(0, MAX_PARTICIPANTS - totalSeats);
+            const pctParticipants = Math.min(100, Math.round((totalSeats / MAX_PARTICIPANTS) * 100));
+
+            document.getElementById('participants-count').textContent = totalSeats;
+            document.getElementById('participants-badge').textContent =
+                remaining === 0 ? `Lotado (${MAX_PARTICIPANTS}/${MAX_PARTICIPANTS})` : `${remaining} ${remaining === 1 ? 'vaga' : 'vagas'} livres`;
+            document.getElementById('participants-progress').style.width = `${pctParticipants}%`;
+
+            const chosenCount = itemsState.filter(i => i.reservedBy).length;
+            const totalItems = itemsState.length;
+            const pctItems = totalItems > 0 ? Math.round((chosenCount / totalItems) * 100) : 0;
+
+            document.getElementById('items-chosen-count').textContent = chosenCount;
+            document.getElementById('items-total-label').textContent = `de ${totalItems} itens garantidos`;
+            document.getElementById('items-badge').textContent = `${pctItems}% completo`;
+            document.getElementById('items-progress').style.width = `${pctItems}%`;
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu-container');
+            const typedName = getTypedGuestName().toLowerCase();
+
+            // Filtragem
+            let filtered = itemsState;
+            if (currentFilter === 'available') {
+                filtered = itemsState.filter(i => !i.reservedBy);
+            } else if (currentFilter === 'reserved') {
+                filtered = itemsState.filter(i => i.reservedBy);
+            } else if (currentFilter !== 'all') {
+                filtered = itemsState.filter(i => i.category === currentFilter);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-10 text-center border border-stone-200">
+                        <span class="text-4xl block mb-3">🎄</span>
+                        <h3 class="font-serif text-lg font-bold text-stone-700">Nenhum item encontrado neste filtro</h3>
+                        <p class="text-sm text-stone-500 mt-1">Tente selecionar outra categoria ou adicione um prato personalizado.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Agrupar por categoria para exibição organizada
+            const categoriesOrder = ['Pratos Principais', 'Acompanhamentos', 'Sobremesas', 'Bebidas & Entradas'];
+            const categoryTitles = {
+                'Pratos Principais': 'Pratos Principais & Assados',
+                'Acompanhamentos': 'Acompanhamentos Clássicos',
+                'Sobremesas': 'Sobremesas Natalinas',
+                'Bebidas & Entradas': 'Bebidas & Entradas'
+            };
+
+            let html = '';
+
+            categoriesOrder.forEach(cat => {
+                const catItems = filtered.filter(i => i.category === cat);
+                if (catItems.length === 0) return;
+
+                html += `
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2 border-b border-stone-200 pb-2">
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-christmas-green">
+                                ${categoryTitles[cat] || cat}
+                            </h3>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-christmas-creamDark text-stone-600">
+                                ${catItems.length}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${catItems.map(item => buildItemCardHTML(item, typedName)).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function buildItemCardHTML(item, typedName) {
+            const isReserved = Boolean(item.reservedBy);
+            const isMine = isReserved && (
+                (typedName && item.reservedBy.toLowerCase() === typedName) ||
+                (currentUser && item.reservedByUid === currentUser.uid)
+            );
+
+            if (isReserved) {
+                return `
+                    <div class="group relative bg-gradient-to-br from-emerald-50/90 to-christmas-cream rounded-2xl p-5 border-2 ${isMine ? 'border-christmas-gold shadow-md' : 'border-emerald-200'} transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-2xl sm:text-3xl bg-white w-11 h-11 rounded-xl flex items-center justify-center shadow-sm border border-emerald-100 shrink-0">
+                                        ${item.emoji || '🎁'}
+                                    </span>
+                                    <div>
+                                        <h4 class="font-bold text-stone-800 text-sm sm:text-base leading-snug">
+                                            ${escapeHTML(item.name)}
+                                        </h4>
+                                        <span class="inline-flex items-center gap-1 mt-1 text-xs font-semibold text-emerald-800 bg-emerald-100/90 px-2.5 py-0.5 rounded-full">
+                                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                            Reservado por ${escapeHTML(item.reservedBy)}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="mt-3 text-xs text-stone-600 leading-relaxed">
+                                ${escapeHTML(item.desc || '')}
+                            </p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-emerald-200/60 flex items-center justify-between">
+                            <span class="text-[11px] font-medium text-emerald-700">
+                                ${isMine ? '✨ Escolhido por você' : 'Item garantido na ceia'}
+                            </span>
+                            ${isMine ? `
+                                <button onclick="toggleItemReservation('${item.id}')"
+                                    class="text-xs font-semibold text-christmas-red hover:underline flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                    Desmarcar
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Card Disponível
+            return `
+                <div class="group bg-white hover:bg-christmas-cream/60 rounded-2xl p-5 border border-stone-200 hover:border-christmas-gold shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl sm:text-3xl bg-christmas-cream w-11 h-11 rounded-xl flex items-center justify-center border border-stone-200/70 group-hover:scale-105 transition shrink-0">
+                                    ${item.emoji || '🍽️'}
+                                </span>
+                                <div>
+                                    <h4 class="font-bold text-stone-800 text-sm sm:text-base leading-snug group-hover:text-christmas-red transition">
+                                        ${escapeHTML(item.name)}
+                                    </h4>
+                                    <span class="inline-block mt-1 text-[11px] font-semibold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full">
+                                        Disponível
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-3 text-xs text-stone-500 leading-relaxed">
+                            ${escapeHTML(item.desc || '')}
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-stone-100">
+                        <button onclick="toggleItemReservation('${item.id}')"
+                            class="w-full py-2 px-4 bg-christmas-red hover:bg-christmas-redDark text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="hand-heart" class="w-4 h-4"></i>
+                            <span>Vou levar este!</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSidebar() {
+            // 1. Lista de Participantes
+            const pList = document.getElementById('participants-list');
+            const totalSeats = getTotalConfirmedSeats();
+            const remaining = Math.max(0, MAX_PARTICIPANTS - totalSeats);
+
+            document.getElementById('sidebar-seats-tag').textContent = `${totalSeats}/${MAX_PARTICIPANTS}`;
+            document.getElementById('remaining-seats-count').textContent = `${remaining} ${remaining === 1 ? 'lugar' : 'lugares'}`;
+
+            if (participantsState.length === 0) {
+                pList.innerHTML = `
+                    <p class="text-xs sm:text-sm text-stone-400 italic text-center py-3">
+                        Ninguém confirmou presença ainda. Digite seu nome acima!
+                    </p>
+                `;
+            } else {
+                pList.innerHTML = participantsState.map(p => `
+                    <div class="flex items-center justify-between bg-christmas-cream px-3.5 py-2.5 rounded-xl border border-stone-200/70">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-full bg-christmas-green text-white text-xs font-bold flex items-center justify-center uppercase">
+                                ${escapeHTML(p.name.charAt(0))}
+                            </div>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-stone-800 leading-none">${escapeHTML(p.name)}</p>
+                                <span class="text-[11px] text-stone-500">${p.seats} ${p.seats > 1 ? 'pessoas' : 'pessoa'}</span>
+                            </div>
+                        </div>
+                        <button onclick="removeParticipant('${p.id}', '${escapeHTML(p.name)}')" class="text-stone-400 hover:text-christmas-red p-1 rounded cursor-pointer" title="Remover participante">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // 2. Resumo de Itens Escolhidos
+            const chosenList = document.getElementById('chosen-summary-list');
+            const chosenItems = itemsState.filter(i => i.reservedBy);
+            document.getElementById('sidebar-items-tag').textContent = `${chosenItems.length} ${chosenItems.length === 1 ? 'item' : 'itens'}`;
+
+            if (chosenItems.length === 0) {
+                chosenList.innerHTML = `
+                    <p class="text-xs sm:text-sm text-stone-400 italic text-center py-3">
+                        Nenhum prato reservado ainda. Escolha um item ao lado!
+                    </p>
+                `;
+            } else {
+                chosenList.innerHTML = chosenItems.map(item => `
+                    <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-stone-100 last:border-0 last:pb-0">
+                        <div class="flex items-start gap-2">
+                            <span class="text-base mt-0.5">${item.emoji || '🎁'}</span>
+                            <div>
+                                <p class="text-xs font-bold text-stone-800 leading-snug">${escapeHTML(item.name)}</p>
+                                <p class="text-[11px] font-medium text-christmas-green">Quem leva: ${escapeHTML(item.reservedBy)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Configurar Filtros
+        function setupFilterListeners() {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    buttons.forEach(b => {
+                        b.classList.remove('bg-christmas-red', 'text-white', 'shadow-sm');
+                        b.classList.add('bg-white', 'text-stone-700', 'border', 'border-stone-200');
+                    });
+                    btn.classList.remove('bg-white', 'text-stone-700', 'border', 'border-stone-200');
+                    btn.classList.add('bg-christmas-red', 'text-white', 'shadow-sm');
+
+                    currentFilter = btn.getAttribute('data-filter');
+                    renderMenu();
+                    lucide.createIcons();
+                });
+            });
+        }
+
+        // Auxiliares de UI & Modais
+        function focusNameInputWithWarning() {
+            const input = document.getElementById('guest-name');
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus();
+            input.classList.add('ring-2', 'ring-christmas-red', 'border-christmas-red');
+            setTimeout(() => {
+                input.classList.remove('ring-2', 'ring-christmas-red', 'border-christmas-red');
+            }, 2500);
+            showToast('Por favor, digite seu nome primeiro no Passo 1! ✍️', 'warning');
+        }
+
+        window.openCustomItemModal = function() {
+            document.getElementById('custom-item-modal').classList.remove('hidden');
+            document.getElementById('custom-item-name').focus();
+        };
+
+        window.closeCustomItemModal = function() {
+            document.getElementById('custom-item-modal').classList.add('hidden');
+        };
+
+        window.openSettingsModal = function() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+            updateSheetsUI();
+        };
+
+        window.closeSettingsModal = function() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        };
+
+        window.copyAppsScript = function() {
+            const codeText = document.getElementById('apps-script-code').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Código do Apps Script copiado!', 'success');
+        };
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const colors = {
+                success: 'bg-christmas-green text-white border-christmas-gold',
+                warning: 'bg-amber-600 text-white border-amber-300',
+                error: 'bg-christmas-red text-white border-red-300',
+                info: 'bg-stone-800 text-white border-stone-600'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Iniciar ao carregar janela
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
